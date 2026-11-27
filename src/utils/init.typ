@@ -66,7 +66,7 @@
           let dir = {
             if key == "north" { (0, 1) }
             if key == "east" { (1, 0) }
-            if key == "south" { (0, 1) }
+            if key == "south" { (0, -1) }
             if key == "west" { (-1, 0) }
             if key == "north-east" { (1, 1) }
             if key == "south-east" { (1, -1) }
