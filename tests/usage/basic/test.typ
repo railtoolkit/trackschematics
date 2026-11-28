@@ -16,5 +16,6 @@
   turnout(())
 
   track("tr-2.3", (east: 1), end: "]")
+  turnout("tr-2.3")
 })
 
