@@ -6,6 +6,17 @@
   type(x) in (bool, decimal, float, int) or (type(x) == str and x.match(regex("\A-?(?:\d+|\d*\.\d*)\z")) != none)
 )
 
+// Tracks are stored with the transform that was active when they were drawn,
+// because translate, scale and rotate groups change the coordinate frame.
+// Returns the points of such a track in the frame that is active now.
+#let track-points-in-frame(track, transform) = {
+  if track.transform == transform {
+    return track.pts
+  }
+
+  cetz.util.revert-transform(transform, ..cetz.util.apply-transform(track.transform, ..track.pts))
+}
+
 #let init() = {
   cetz.draw.get-ctx(ctx => {
     if "trackschematics" in ctx {

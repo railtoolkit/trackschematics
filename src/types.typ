@@ -1,4 +1,4 @@
-#import "/src/utils/init.typ": cetz, init
+#import "/src/utils/init.typ": cetz, init, track-points-in-frame
 #import "/src/utils/track.typ": point-eq
 #import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-ports
 #import "/src/utils/error.typ": element-to-string
@@ -72,7 +72,7 @@
         ctx.trackschematics.tracks.push(pts)
       } else {
         ctx.trackschematics.tracks.push(name)
-        ctx.trackschematics.track-points.insert(name, pts)
+        ctx.trackschematics.track-points.insert(name, (transform: ctx.transform, pts: pts))
       }
 
       ctx
@@ -118,7 +118,7 @@
       let points = track
 
       if type(track) == str {
-        points = ctx.trackschematics.track-points.at(track)
+        points = track-points-in-frame(ctx.trackschematics.track-points.at(track), ctx.transform)
       }
 
       ports += track-ports(center, points)
@@ -154,7 +154,7 @@
     let dir
     for track in ctx.trackschematics.tracks {
       if type(track) == str {
-        track = ctx.trackschematics.track-points.at(track)
+        track = track-points-in-frame(ctx.trackschematics.track-points.at(track), ctx.transform)
       }
 
       if point-eq(track.at(0), point) {
