@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz, init
-#import "/src/utils/track.typ": drawables-to-points, point-eq
+#import "/src/utils/track.typ": point-eq
 #import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-ports
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
@@ -72,6 +72,7 @@
         ctx.trackschematics.tracks.push(pts)
       } else {
         ctx.trackschematics.tracks.push(name)
+        ctx.trackschematics.track-points.insert(name, pts)
       }
 
       ctx
@@ -117,7 +118,7 @@
       let points = track
 
       if type(track) == str {
-        points = drawables-to-points(cetz, ctx, track)
+        points = ctx.trackschematics.track-points.at(track)
       }
 
       ports += track-ports(center, points)
@@ -153,7 +154,7 @@
     let dir
     for track in ctx.trackschematics.tracks {
       if type(track) == str {
-        track = drawables-to-points(cetz, ctx, track)
+        track = ctx.trackschematics.track-points.at(track)
       }
 
       if point-eq(track.at(0), point) {

@@ -17,6 +17,7 @@
       ctx.insert("trackschematics", (
         turnouts: (),
         tracks: (),
+        track-points: (:),
       ))
 
       ctx
