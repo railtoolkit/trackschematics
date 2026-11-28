@@ -98,9 +98,26 @@
   return none
 }
 
+// The turnouts that are drawn. `gaps` are the angles between each leg and the next
+// one, going around, in any rotation or mirrored. The first pattern that fits the
+// legs of a turnout is drawn, as a wedge between every two legs that are at most
+// `max-drawing-angle` apart.
+#let turnout-patterns = (
+  // Crossings
+  (gaps: (45deg, 135deg, 45deg, 135deg), max-drawing-angle: 45deg),
+  (gaps: (45deg, 45deg, 135deg, 135deg), max-drawing-angle: 45deg),
+  // "Normal" turnouts
+  (gaps: (45deg, 135deg, 180deg), max-drawing-angle: 45deg),
+  // Split turnouts
+  (gaps: (90deg, 135deg, 135deg), max-drawing-angle: 90deg),
+)
+
+// The numbers of legs that a turnout can have
+#let turnout-leg-counts = turnout-patterns.map(pattern => pattern.gaps.len())
+
 #let draw-finished-turnouts(ctx) = {
   for (index, t) in ctx.trackschematics.turnouts.enumerate() {
-    if t.ports.len() not in (3, 4) {
+    if t.ports.len() not in turnout-leg-counts {
       continue
     }
 
@@ -112,26 +129,19 @@
 
     let drawing-angles
 
-    // Try crossings
-    if t.ports.len() == 4 {
-      drawing-angles = drawing-angles-in-allowed-combination(t.ports, (45deg, 135deg, 45deg, 135deg))
-
-      if drawing-angles == none {
-        drawing-angles = drawing-angles-in-allowed-combination(t.ports, (45deg, 45deg, 135deg, 135deg))
+    for pattern in turnout-patterns {
+      if pattern.gaps.len() != t.ports.len() {
+        continue
       }
-    }
 
-    if t.ports.len() == 3 {
-      // "Normal" turnouts
-      drawing-angles = drawing-angles-in-allowed-combination(t.ports, (45deg, 135deg, 180deg))
+      drawing-angles = drawing-angles-in-allowed-combination(
+        t.ports,
+        pattern.gaps,
+        max-drawing-angle: pattern.max-drawing-angle,
+      )
 
-      // Try split turnouts
-      if drawing-angles == none {
-        drawing-angles = drawing-angles-in-allowed-combination(
-          t.ports,
-          (90deg, 135deg, 135deg),
-          max-drawing-angle: 90deg,
-        )
+      if drawing-angles != none {
+        break
       }
     }
 
