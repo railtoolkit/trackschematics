@@ -10,7 +10,13 @@
 // the last bits.
 #let eps = 1e-6
 
-#let point-eq(a, b) = a.zip(b).all(((x, y)) => calc.abs(x - y) <= eps)
+// Written out instead of zip, all and a closure: this is called for every turnout
+// and every segment of every track, so it is the hottest function of the package.
+#let point-eq(a, b) = (
+  calc.abs(a.at(0) - b.at(0)) <= eps
+    and calc.abs(a.at(1) - b.at(1)) <= eps
+    and calc.abs(a.at(2, default: 0) - b.at(2, default: 0)) <= eps
+)
 
 #let point-is-on-line(currPoint, point1, point2) = {
   // https://stackoverflow.com/questions/11907947/how-to-check-if-a-point-lies-on-a-line-between-2-other-points
