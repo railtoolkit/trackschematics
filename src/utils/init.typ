@@ -27,8 +27,7 @@
     cetz.draw.set-ctx(ctx => {
       ctx.insert("trackschematics", (
         turnouts: (),
-        tracks: (),
-        track-points: (:),
+        tracks: (:),
       ))
 
       ctx
@@ -44,7 +43,7 @@
         anchor = anchor.join(".")
 
         if name in ctx.trackschematics.tracks and is-floatable(anchor) {
-          c = pos-on-track(track-points-in-frame(ctx.trackschematics.track-points.at(name), ctx.transform), name, float(anchor))
+          c = pos-on-track(track-points-in-frame(ctx.trackschematics.tracks.at(name), ctx.transform), name, float(anchor))
         }
       }
 
@@ -52,7 +51,7 @@
       // element((name: "track-1", anchor: 1))
       if type(c) == dictionary and "name" in c.keys() and "anchor" in c.keys() and is-floatable(c.anchor) {
         if c.name in ctx.trackschematics.tracks and is-floatable(c.anchor) {
-          c = pos-on-track(track-points-in-frame(ctx.trackschematics.track-points.at(c.name), ctx.transform), c.name, float(c.anchor))
+          c = pos-on-track(track-points-in-frame(ctx.trackschematics.tracks.at(c.name), ctx.transform), c.name, float(c.anchor))
         }
       }
 

@@ -8,6 +8,10 @@
 // Tracks are drawn in the frame of the group they are in. The plain track in
 // the root frame covers the position of the turnouts in the local frame of every
 // group, (2, 0). It must not add legs to them, so every turnout is drawn.
+//
+// This is done twice, with named and with unnamed tracks.
+
+// Named tracks
 #cetz.canvas({
   import railtoolkit-trackschematics.draw: *
 
@@ -41,5 +45,39 @@
     track((0, 0), (east: 6), name: "c-a")
     track("c-a.2", (north-east: 1), (east: 3), name: "c-b")
     turnout("c-a.2")
+  })
+})
+
+// Unnamed tracks are kept with the frame they were drawn in as well
+#cetz.canvas({
+  import railtoolkit-trackschematics.draw: *
+
+  // Plain track in the root frame, like "root" above
+  track((0, 0), (east: 6))
+
+  cetz.draw.group({
+    cetz.draw.translate((0, -3))
+
+    track((0, 0), (east: 6))
+    track((2, 0), (north-east: 1), (east: 3))
+    turnout((2, 0))
+  })
+
+  cetz.draw.group({
+    cetz.draw.translate((8, -3))
+    cetz.draw.scale(0.5)
+
+    track((0, 0), (east: 6))
+    track((2, 0), (north-east: 1), (east: 3))
+    turnout((2, 0))
+  })
+
+  cetz.draw.group({
+    cetz.draw.translate((14, -6))
+    cetz.draw.rotate(90deg)
+
+    track((0, 0), (east: 6))
+    track((2, 0), (north-east: 1), (east: 3))
+    turnout((2, 0))
   })
 })

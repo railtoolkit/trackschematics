@@ -68,12 +68,10 @@
       // If coordinate is an anchor referencencing a turnout add the track to the ports of the turnout
       ctx = link-track-to-turnouts(ctx, pts)
 
-      if name == none {
-        ctx.trackschematics.tracks.push(pts)
-      } else {
-        ctx.trackschematics.tracks.push(name)
-        ctx.trackschematics.track-points.insert(name, (transform: ctx.transform, pts: pts))
-      }
+      // All tracks are kept by id, with the frame they were drawn in. Unnamed tracks
+      // get an id with a dot, which CeTZ does not allow in a name.
+      let id = if name == none { "unnamed." + str(ctx.trackschematics.tracks.len()) } else { name }
+      ctx.trackschematics.tracks.insert(id, (transform: ctx.transform, pts: pts))
 
       ctx
     })
@@ -114,14 +112,8 @@
     let ports = ()
 
     // Loop over all tracks to check if turnout is on existing track
-    for track in ctx.trackschematics.tracks {
-      let points = track
-
-      if type(track) == str {
-        points = track-points-in-frame(ctx.trackschematics.track-points.at(track), ctx.transform)
-      }
-
-      ports += track-ports(center, points)
+    for track in ctx.trackschematics.tracks.values() {
+      ports += track-ports(center, track-points-in-frame(track, ctx.transform))
     }
 
     // Save turnout so that it can be drawn when ports are filled
@@ -152,18 +144,16 @@
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     let dir
-    for track in ctx.trackschematics.tracks {
-      if type(track) == str {
-        track = track-points-in-frame(ctx.trackschematics.track-points.at(track), ctx.transform)
-      }
+    for track in ctx.trackschematics.tracks.values() {
+      let pts = track-points-in-frame(track, ctx.transform)
 
-      if point-eq(track.at(0), point) {
-        dir = cetz.vector.angle2(track.at(1), point)
+      if point-eq(pts.at(0), point) {
+        dir = cetz.vector.angle2(pts.at(1), point)
         break
       }
 
-      if point-eq(track.at(-1), point) {
-        dir = cetz.vector.angle2(track.at(-2), point)
+      if point-eq(pts.at(-1), point) {
+        dir = cetz.vector.angle2(pts.at(-2), point)
         break
       }
     }
