@@ -28,11 +28,11 @@
       if type(c) == str and c.contains(".") {
         let (name, ..anchor) = c.split(".")
 
-        anchor = anchor.fold("", (acc, s) => acc + s)
+        // "track-1.1.5" is position 1.5: put the parts after the name back together
+        anchor = anchor.join(".")
 
         if name in ctx.trackschematics.tracks and is-floatable(anchor) {
           c = pos-on-track(cetz, ctx, name, float(anchor))
-          let b = c
         }
       }
 
