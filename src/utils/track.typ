@@ -52,8 +52,9 @@
   }
 }
 
-#let pos-on-track(cetz, ctx, name, pos) = {
-  let points = drawables-to-points(cetz, ctx, name)
+/// Position `pos` on the track `name`, which is given by its points.
+/// Takes the points instead of the context, so the caller decides where they come from.
+#let pos-on-track(points, name, pos) = {
   let c
 
   assert(
@@ -64,7 +65,7 @@
   let length-sum = 0
   for (index, start) in points.slice(0, -1).enumerate() {
     let end = points.at(index + 1)
-    let diff = cetz.vector.sub(end, start)
+    let diff = end.zip(start).map(((e, s)) => e - s)
 
     let length = {
       if diff.at(0) != 0 {
@@ -81,9 +82,9 @@
     }
     
     let start-pos = length-sum - length
-    let rel-pos = cetz.vector.scale(diff, (pos - start-pos) / length)
+    let factor = (pos - start-pos) / length
 
-    c = cetz.vector.add(start, rel-pos)
+    c = start.zip(diff).map(((s, d)) => s + d * factor)
     break
   }
 
