@@ -113,8 +113,14 @@
 }
 
 #let draw-finished-turnouts(ctx) = {
-  for t in ctx.trackschematics.turnouts {
+  for (index, t) in ctx.trackschematics.turnouts.enumerate() {
     if t.ports.len() not in (3, 4) {
+      continue
+    }
+
+    // Draw every turnout once, not again after every later track or turnout.
+    // It is drawn again only if legs have been added since (e.g. a fourth leg).
+    if t.drawn == t.ports.len() {
       continue
     }
 
@@ -153,5 +159,10 @@
         (t.draw)(..angles, ..t.styles)
       })
     }
+
+    cetz.draw.set-ctx(ctx => {
+      ctx.trackschematics.turnouts.at(index).drawn = t.ports.len()
+      ctx
+    })
   }
 }

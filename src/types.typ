@@ -130,6 +130,7 @@
           center: center,
           styles: styles,
           ports: ports,
+          drawn: 0,
           draw: type-def.draw,
         ),
       )
