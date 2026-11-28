@@ -1,10 +1,11 @@
 #import "/src/utils/init.typ": cetz
+#import "/src/utils/track.typ": point-eq
 
 #let link-track-to-turnouts(ctx, pts) = {
   let saved-turnouts = ctx.trackschematics.turnouts
 
   for (i, pt) in pts.enumerate() {
-    let t-index = saved-turnouts.position(t => t.center == pt)
+    let t-index = saved-turnouts.position(t => point-eq(t.center, pt))
     if t-index == none {
       continue
     }

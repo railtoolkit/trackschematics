@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz, init
-#import "/src/utils/track.typ": drawables-to-points, point-is-on-line
+#import "/src/utils/track.typ": drawables-to-points, point-eq, point-is-on-line
 #import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
@@ -94,7 +94,7 @@
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     assert(
-      ctx.trackschematics.turnouts.find(t => t.center == center) == none,
+      ctx.trackschematics.turnouts.find(t => point-eq(t.center, center)) == none,
       message: element-to-string("turnout", center-raw, name)
         + "A turnout was already placed at this position. Only one turnout per position is allowed.",
     )
@@ -122,11 +122,11 @@
 
       for index in range(0, points.len() - 1) {
         if point-is-on-line(center, points.at(index), points.at(index + 1)) {
-          if center != points.at(index) {
+          if not point-eq(center, points.at(index)) {
             ports.push(cetz.vector.angle2(center, points.at(index)))
           }
 
-          if center != points.at(index + 1) {
+          if not point-eq(center, points.at(index + 1)) {
             ports.push(cetz.vector.angle2(center, points.at(index + 1)))
           }
         }
@@ -165,12 +165,12 @@
         track = drawables-to-points(cetz, ctx, track)
       }
 
-      if track.at(0) == point {
+      if point-eq(track.at(0), point) {
         dir = cetz.vector.angle2(track.at(1), point)
         break
       }
 
-      if track.at(-1) == point {
+      if point-eq(track.at(-1), point) {
         dir = cetz.vector.angle2(track.at(-2), point)
         break
       }

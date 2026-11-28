@@ -5,10 +5,17 @@
   cetz.util.revert-transform(ctx.transform, ..points)
 }
 
+// Coordinates are compared with a tolerance. Positions on tracks are computed
+// with floating point arithmetic, so points that should be equal can differ in
+// the last bits.
+#let eps = 1e-6
+
+#let point-eq(a, b) = a.zip(b).all(((x, y)) => calc.abs(x - y) <= eps)
+
 #let point-is-on-line(currPoint, point1, point2) = {
   // https://stackoverflow.com/questions/11907947/how-to-check-if-a-point-lies-on-a-line-between-2-other-points
 
-  if currPoint == point1 or currPoint == point2 {
+  if point-eq(currPoint, point1) or point-eq(currPoint, point2) {
     return true
   }
 
@@ -18,22 +25,23 @@
   let dxl = point2.at(0) - point1.at(0)
   let dyl = point2.at(1) - point1.at(1)
 
+  // cross / length of the segment is the distance of the point from the line
   let cross = dxc * dyl - dyc * dxl
-  if (cross != 0) {
+  if calc.abs(cross) > eps * calc.sqrt(dxl * dxl + dyl * dyl) {
     return false
   }
 
   if (calc.abs(dxl) >= calc.abs(dyl)) {
     if dxl > 0 {
-      return point1.at(0) <= currPoint.at(0) and currPoint.at(0) <= point2.at(0)
+      return point1.at(0) - eps <= currPoint.at(0) and currPoint.at(0) <= point2.at(0) + eps
     } else {
-      return point2.at(0) <= currPoint.at(0) and currPoint.at(0) <= point1.at(0)
+      return point2.at(0) - eps <= currPoint.at(0) and currPoint.at(0) <= point1.at(0) + eps
     }
   } else {
     if dyl > 0 {
-      return point1.at(1) <= currPoint.at(1) and currPoint.at(1) <= point2.at(1)
+      return point1.at(1) - eps <= currPoint.at(1) and currPoint.at(1) <= point2.at(1) + eps
     } else {
-      return point2.at(1) <= currPoint.at(1) and currPoint.at(1) <= point1.at(1)
+      return point2.at(1) - eps <= currPoint.at(1) and currPoint.at(1) <= point1.at(1) + eps
     }
   }
 }
