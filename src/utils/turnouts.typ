@@ -39,6 +39,26 @@
 // noise in the coordinates of the tracks does not make a turnout disappear.
 #let snap(a) = calc.round(a.deg(), digits: 4) * 1deg
 
+// True if `gaps` and `pattern` are the same sequence around a circle: they may
+// start at another element and may run in the other direction.
+#let same-cyclic-sequence(gaps, pattern) = {
+  let n = pattern.len()
+
+  if gaps.len() != n {
+    return false
+  }
+
+  for items in (gaps, gaps.rev()) {
+    for shift in range(n) {
+      if range(n).all(i => items.at(calc.rem(i + shift, n)) == pattern.at(i)) {
+        return true
+      }
+    }
+  }
+
+  false
+}
+
 #let drawing-angles-in-allowed-combination(angles, allowed-angles, max-drawing-angle: 45deg) = {
   let angles = angles.map(a => {
     a = snap(a)
@@ -71,41 +91,7 @@
     (diff,)
   }
 
-  let angles-sorted = angles-between.dedup().sorted()
-  let min-item = angles-sorted.first()
-
-  // Reverse when needed
-  if angles-sorted.len() > 1 {
-    let last-min-index = angles-between.position(x => x == min-item)
-
-    while angles-between.at(last-min-index) == min-item {
-      last-min-index = loop-index(last-min-index + 1, angles-between)
-    }
-
-    if angles-between.at(last-min-index) != angles-sorted.at(1) {
-      angles-between = angles-between.rev()
-    }
-  }
-
-  // Get index of first min-item
-  let first-min-index = angles-between.position(x => x == min-item)
-  if angles-sorted.len() > 1 {
-    while angles-between.at(loop-index(first-min-index - 1, angles-between)) == min-item {
-      first-min-index = loop-index(first-min-index - 1, angles-between)
-    }
-  }
-
-  // Move first min-item to the front
-  if first-min-index != 0 {
-    angles-between = for i in range(angles-between.len()) {
-      (angles-between.at(loop-index(i + first-min-index, angles-between)),)
-    }
-  }
-
-  // Should be in correct order right now!
-  // If new angles are added this has to be checked
-
-  if angles-between.map(snap) == allowed-angles.map(snap) {
+  if same-cyclic-sequence(angles-between, allowed-angles.map(snap)) {
     return drawing-angles
   }
 
