@@ -82,7 +82,7 @@
       + "\" with a length of "
       + str(length-sum)
       + ". \n"
-      + "Select a position betwetween 0 and "
+      + "Select a position between 0 and "
       + str(length-sum)
       + ".",
   )

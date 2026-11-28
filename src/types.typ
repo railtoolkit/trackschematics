@@ -58,7 +58,7 @@
   assert("name" in type-def.keys())
   assert("draw" in type-def.keys())
 
-  assert(points.len() > 1, message: "track expects at least two points, got" + str(points.len()))
+  assert(points.len() > 1, message: "track expects at least two points, got " + str(points.len()))
 
   cetz.draw.get-ctx(ctx => {
     let (ctx, ..pts) = cetz.coordinate.resolve(ctx, ..points)
@@ -96,7 +96,7 @@
     assert(
       ctx.trackschematics.turnouts.find(t => t.center == center) == none,
       message: element-to-string("turnout", center-raw, name)
-        + "A tournout was already placed at this position. Only one turnout per position is allowed.",
+        + "A turnout was already placed at this position. Only one turnout per position is allowed.",
     )
 
     // Add anchor for turnout center

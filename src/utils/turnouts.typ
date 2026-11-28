@@ -112,10 +112,10 @@
     }
 
     if t.ports.len() == 3 {
-      // "Normal" tournouts
+      // "Normal" turnouts
       drawing-angles = drawing-angles-in-allowed-combination(t.ports, (45deg, 135deg, 180deg))
 
-      // Try split tournouts
+      // Try split turnouts
       if drawing-angles == none {
         drawing-angles = drawing-angles-in-allowed-combination(
           t.ports,

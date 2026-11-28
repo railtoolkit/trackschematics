@@ -130,7 +130,7 @@
             }
           }
 
-          assert(resolved != none, message: "Could not find intersction with " + v + " in direction " + key)
+          assert(resolved != none, message: "Could not find intersection with " + v + " in direction " + key)
 
           c = resolved
         }
