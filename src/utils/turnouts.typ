@@ -1,24 +1,33 @@
 #import "/src/utils/init.typ": cetz
-#import "/src/utils/track.typ": point-eq
+#import "/src/utils/track.typ": point-eq, point-is-on-line
 
-#let link-track-to-turnouts(ctx, pts) = {
-  let saved-turnouts = ctx.trackschematics.turnouts
+/// Angles of the legs that a track (given by its points) contributes to a
+/// turnout at `center`. Looks at every segment, so a track that ends, bends or
+/// passes straight through the turnout is counted correctly.
+#let track-ports(center, pts) = {
+  let ports = ()
 
-  for (i, pt) in pts.enumerate() {
-    let t-index = saved-turnouts.position(t => point-eq(t.center, pt))
-    if t-index == none {
-      continue
-    }
+  for index in range(0, pts.len() - 1) {
+    let (p1, p2) = (pts.at(index), pts.at(index + 1))
 
-    let angle = {
-      if i == 0 {
-        cetz.vector.angle2(pts.at(0), pts.at(1))
-      } else {
-        cetz.vector.angle2(pts.at(i), pts.at(i-1))
+    if point-is-on-line(center, p1, p2) {
+      if not point-eq(center, p1) {
+        ports.push(cetz.vector.angle2(center, p1))
+      }
+
+      if not point-eq(center, p2) {
+        ports.push(cetz.vector.angle2(center, p2))
       }
     }
+  }
 
-    ctx.trackschematics.turnouts.at(t-index).ports.push(angle)
+  ports
+}
+
+/// Adds the legs of a new track to the turnouts that have been placed before it.
+#let link-track-to-turnouts(ctx, pts) = {
+  for (index, t) in ctx.trackschematics.turnouts.enumerate() {
+    ctx.trackschematics.turnouts.at(index).ports += track-ports(t.center, pts)
   }
 
   ctx

@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz, init
-#import "/src/utils/track.typ": drawables-to-points, point-eq, point-is-on-line
-#import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts
+#import "/src/utils/track.typ": drawables-to-points, point-eq
+#import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-ports
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
 // Important so user can change default styles
@@ -120,17 +120,7 @@
         points = drawables-to-points(cetz, ctx, track)
       }
 
-      for index in range(0, points.len() - 1) {
-        if point-is-on-line(center, points.at(index), points.at(index + 1)) {
-          if not point-eq(center, points.at(index)) {
-            ports.push(cetz.vector.angle2(center, points.at(index)))
-          }
-
-          if not point-eq(center, points.at(index + 1)) {
-            ports.push(cetz.vector.angle2(center, points.at(index + 1)))
-          }
-        }
-      }
+      ports += track-ports(center, points)
     }
 
     // Save turnout so that it can be drawn when ports are filled
