@@ -35,10 +35,18 @@
 
 #let loop-index(index, items) = calc.rem-euclid(index, items.len())
 
+// Angles are compared exactly below. Round them first, so that floating point
+// noise in the coordinates of the tracks does not make a turnout disappear.
+#let snap(a) = calc.round(a.deg(), digits: 4) * 1deg
+
 #let drawing-angles-in-allowed-combination(angles, allowed-angles, max-drawing-angle: 45deg) = {
   let angles = angles.map(a => {
+    a = snap(a)
     while a < 0deg {
       a += 360deg
+    }
+    while a >= 360deg {
+      a -= 360deg
     }
     a
   })
@@ -54,7 +62,7 @@
     // Normalize diff angle
     while diff > 180deg { diff -= 360deg }
     while diff < -180deg { diff += 360deg }
-    diff = calc.abs(diff)
+    diff = snap(calc.abs(diff))
 
     if diff <= max-drawing-angle {
       drawing-angles.push((a1, a2))
@@ -97,7 +105,7 @@
   // Should be in correct order right now!
   // If new angles are added this has to be checked
 
-  if angles-between == allowed-angles {
+  if angles-between.map(snap) == allowed-angles.map(snap) {
     return drawing-angles
   }
 

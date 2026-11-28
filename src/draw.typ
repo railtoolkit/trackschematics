@@ -250,7 +250,7 @@
     name: "turnout",
     default-styles: (fill: auto, stroke: none),
     draw: (ang1, ang2, ..styles) => {
-      let r = a => if calc.rem(a.deg(), 90) == 0 { 0.4 } else { calc.sqrt(2) * 0.4 }
+      let r = a => if calc.rem(calc.round(a.deg(), digits: 4), 90) == 0 { 0.4 } else { calc.sqrt(2) * 0.4 }
 
       cetz.draw.line((0, 0), (ang1, r(ang1)), (ang2, r(ang2)), ..styles)
     },
