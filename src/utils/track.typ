@@ -18,8 +18,27 @@
     and calc.abs(a.at(2, default: 0) - b.at(2, default: 0)) <= eps
 )
 
+// A point that is farther than this outside the bounding box of a segment is not
+// on it. The margin is larger than the tolerance of the exact test below (a point
+// can be off a diagonal segment by up to 2.5 * eps), so the box never rejects a
+// point that the exact test would accept.
+#let box-margin = 3 * eps
+
 #let point-is-on-line(currPoint, point1, point2) = {
   // https://stackoverflow.com/questions/11907947/how-to-check-if-a-point-lies-on-a-line-between-2-other-points
+
+  // Cheap rejection first: most turnouts are far from most segments
+  let (cx, cy) = (currPoint.at(0), currPoint.at(1))
+  let (x1, y1, x2, y2) = (point1.at(0), point1.at(1), point2.at(0), point2.at(1))
+
+  if (
+    cx < calc.min(x1, x2) - box-margin
+      or cx > calc.max(x1, x2) + box-margin
+      or cy < calc.min(y1, y2) - box-margin
+      or cy > calc.max(y1, y2) + box-margin
+  ) {
+    return false
+  }
 
   if point-eq(currPoint, point1) or point-eq(currPoint, point2) {
     return true
