@@ -245,6 +245,12 @@
   /// Anchor name.
   /// -> none | str
   name: none,
+
+  /// Raise an error if the legs of the turnout fit no turnout that can be drawn.
+  /// By default such a turnout is left out without a message. A turnout is only
+  /// reported when no track that is drawn later can still add a missing leg.
+  /// -> bool
+  strict: false,
 ) = {
   let type-def = (
     name: "turnout",
@@ -256,7 +262,7 @@
     },
   )
 
-  turnout-type(type-def, point, fill: fill, stroke: stroke, name: name)
+  turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict)
 }
 
 
