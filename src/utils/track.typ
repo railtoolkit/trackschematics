@@ -1,10 +1,3 @@
-#let drawables-to-points(cetz, ctx, name) = {
-  let drawables = ctx.nodes.at(name).drawables
-  let points = drawables.fold((), (pts, d) => pts + cetz.path-util.bounds(d.segments))
-
-  cetz.util.revert-transform(ctx.transform, ..points)
-}
-
 // Coordinates are compared with a tolerance. Positions on tracks are computed
 // with floating point arithmetic, so points that should be equal can differ in
 // the last bits.

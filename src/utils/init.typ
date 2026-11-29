@@ -1,5 +1,13 @@
 #import "@preview/cetz:0.5.2"
-#import "/src/utils/track.typ": drawables-to-points
+
+// The points of a drawn element, in the frame that is active now. It takes the drawables
+// and the transform, not the context and not cetz: passing the module to a function
+// costs about 0.6 ms for every call.
+#let drawables-to-points(drawables, transform) = {
+  let points = drawables.fold((), (pts, d) => pts + cetz.path-util.bounds(d.segments))
+
+  cetz.util.revert-transform(transform, ..points)
+}
 
 // Tracks are stored with the transform that was active when they were drawn,
 // because translate, scale and rotate groups change the coordinate frame.
@@ -59,7 +67,7 @@
             if key == "north-west" { (-1, 1) }
           }
 
-          let points = drawables-to-points(cetz, ctx, v)
+          let points = drawables-to-points(ctx.nodes.at(v).drawables, ctx.transform)
           let intersection-len = float.inf
           for index in range(0, points.len() - 1) {
             let point1 = points.at(index)
