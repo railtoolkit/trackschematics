@@ -1,3 +1,19 @@
+// What this file is for
+//
+// draw.typ holds the elements that the user draws, with their documentation, their
+// parameters and their symbols. It is the place to add further symbols, for example a
+// signal, and aliases that refer to them.
+//
+// The draw function of an element only draws what it is given and the styles for it:
+// a track the points, a turnout the two points where its triangle ends, a buffer stop
+// nothing. It is placed and turned by the type in types.typ. Finding out what to draw,
+// such as the legs of a turnout, matching and rounding angles, keeping track of tracks
+// and turnouts, and calculating, is done in types.typ and utils/, not here. What stays
+// here is how a symbol looks: its shape and its size.
+//
+// The manual is built from the documentation in this file with tidy. Documentation is
+// written with three slashes, so this header uses two to stay out of it.
+
 #import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
 
 /// Draws a buffer stop
@@ -268,11 +284,10 @@
   let type-def = (
     name: "turnout",
     default-styles: (fill: auto, stroke: none),
-    draw: (ang1, ang2, ..styles) => {
-      let r = a => if calc.rem(calc.round(a.deg(), digits: 4), 90) == 0 { 0.4 } else { calc.sqrt(2) * 0.4 }
-
-      cetz.draw.line((0, 0), (ang1, r(ang1)), (ang2, r(ang2)), ..styles)
-    },
+    // The length of the side of the triangle on a horizontal track
+    size: 0.4,
+    // The triangle between the turnout and the two points where its sides end
+    draw: (p1, p2, ..styles) => cetz.draw.line((0, 0), p1, p2, ..styles),
   )
 
   turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict)

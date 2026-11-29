@@ -36,6 +36,13 @@
 
 #let loop-index(index, items) = calc.rem-euclid(index, items.len())
 
+// The length of the side of the triangle of a turnout that lies on a leg in the
+// direction of the angle `a`. `size` is that length on a leg along the grid. On a
+// diagonal the side is longer by sqrt(2), so that its end stays on the edge of the
+// square around the turnout. The result changes smoothly with the angle, so noise in
+// the angle needs no rounding.
+#let triangle-side-length(a, size) = size / calc.max(calc.abs(calc.cos(a)), calc.abs(calc.sin(a)))
+
 // Angles are compared exactly below. Round them first, so that floating point
 // noise in the coordinates of the tracks does not make a turnout disappear.
 #let snap(a) = calc.round(a.deg(), digits: 4) * 1deg
@@ -105,7 +112,7 @@
 
 // The turnouts that are drawn. `gaps` are the angles between each leg and the next
 // one, going around, in any rotation or mirrored. The first pattern that fits the
-// legs of a turnout is drawn, as a wedge between every two legs that are at most
+// legs of a turnout is drawn, as a triangle between every two legs that are at most
 // `max-drawing-angle` apart.
 #let turnout-patterns = (
   // Crossings
@@ -117,7 +124,7 @@
   (gaps: (90deg, 135deg, 135deg), max-drawing-angle: 90deg),
 )
 
-// The wedges to draw for the legs of a turnout, or none if they fit no pattern
+// The triangles to draw for the legs of a turnout, or none if they fit no pattern
 #let drawing-angles-for-legs(angles) = {
   for pattern in turnout-patterns {
     if pattern.gaps.len() != angles.len() {
@@ -218,7 +225,8 @@
       for angles in drawing-angles {
         cetz.draw.scope({
           cetz.draw.set-origin(t.center)
-          (t.draw)(..angles, ..t.styles)
+          // The side of the triangle on each of its two legs, given as (angle, length)
+          (t.draw)(..angles.map(a => (a, triangle-side-length(a, t.size))), ..t.styles)
         })
       }
     }

@@ -139,6 +139,7 @@
   base-type(type-def)
 
   assert("draw" in type-def.keys())
+  assert("size" in type-def.keys())
 
   cetz.draw.get-ctx(ctx => {
     let center-raw = point
@@ -181,6 +182,7 @@
           raw: center-raw,
           name: name,
           draw: type-def.draw,
+          size: type-def.size,
         ),
       )
 
