@@ -115,6 +115,27 @@
 // The numbers of legs that a turnout can have
 #let turnout-leg-counts = turnout-patterns.map(pattern => pattern.gaps.len())
 
+// The wedges to draw for the legs of a turnout, or none if they fit no pattern
+#let drawing-angles-for-legs(angles) = {
+  for pattern in turnout-patterns {
+    if pattern.gaps.len() != angles.len() {
+      continue
+    }
+
+    let drawing-angles = drawing-angles-in-allowed-combination(
+      angles,
+      pattern.gaps,
+      max-drawing-angle: pattern.max-drawing-angle,
+    )
+
+    if drawing-angles != none {
+      return drawing-angles
+    }
+  }
+
+  none
+}
+
 #let draw-finished-turnouts(ctx) = {
   for (index, t) in ctx.trackschematics.turnouts.enumerate() {
     if t.ports.len() not in turnout-leg-counts {
@@ -127,23 +148,7 @@
       continue
     }
 
-    let drawing-angles
-
-    for pattern in turnout-patterns {
-      if pattern.gaps.len() != t.ports.len() {
-        continue
-      }
-
-      drawing-angles = drawing-angles-in-allowed-combination(
-        t.ports,
-        pattern.gaps,
-        max-drawing-angle: pattern.max-drawing-angle,
-      )
-
-      if drawing-angles != none {
-        break
-      }
-    }
+    let drawing-angles = drawing-angles-for-legs(t.ports)
 
     if drawing-angles == none {
       continue
