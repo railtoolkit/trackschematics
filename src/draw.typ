@@ -1,15 +1,47 @@
 // What this file is for
 //
 // draw.typ holds the elements that the user draws, with their documentation, their
-// parameters and their symbols. It is the place to add further symbols, for example a
-// signal, and aliases that refer to them.
+// parameters and their symbols. It is the place to add further symbols and aliases that
+// refer to them.
 //
-// The draw function of an element only draws what it is given and the styles for it:
-// a track the points, a turnout the two points where its triangle ends, a buffer stop
-// nothing. It is placed and turned by the type in types.typ. Finding out what to draw,
-// such as the legs of a turnout, matching and rounding angles, keeping track of tracks
-// and turnouts, and calculating, is done in types.typ and utils/, not here. What stays
-// here is how a symbol looks: its shape and its size.
+// The draw function of an element only draws what it is given, together with the styles
+// for it. The type in types.typ places and turns it. Finding out what to draw, matching
+// and rounding angles, keeping track of the elements and other calculations are done in
+// types.typ and utils/, not here. What stays here is how a symbol looks: its shape and
+// its size.
+//
+// Documenting an element
+//
+// An element is a function with documentation for tidy in front of it and in front of
+// each of its parameters: a one-line summary, a few sentences, an example and, for every
+// parameter, a description and a type after the arrow. Lines that start with >>> are run
+// in the example, but not shown. For a marker on a track:
+//
+//   /// Draws a marker on a track.
+//   ///
+//   /// The marker is a small circle at the given position.
+//   ///
+//   /// ```examplec
+//   /// >>> cetz.canvas({
+//   /// >>> import rts.draw: *
+//   /// track((), (east: 3), name: "tr-1")
+//   /// marker("tr-1.2")
+//   /// >>> })
+//   /// ```
+//   #let marker(
+//     /// Position on the track.
+//     /// -> coordinate
+//     point,
+//
+//     /// How to stroke the marker.
+//     /// -> auto | stroke
+//     stroke: auto,
+//   ) = {
+//     ...
+//   }
+//
+// The manual builds without a description or a type, so look at the entry in the manual.
+// Doc comments are Typst markup: text in angle brackets is a label and does not show.
 //
 // The manual is built from the documentation in this file with tidy. Documentation is
 // written with three slashes, so this header uses two to stay out of it.
@@ -271,6 +303,20 @@
   /// -> auto | none | length | color | gradient | stroke | tiling | dictionary
   stroke: auto,
 
+  /// Size of the triangle that marks the turnout: the length of its side on a horizontal track, in grid units.
+  /// On a diagonal the side is longer by a factor of $sqrt(2)$, so that its end stays on the edge of a square around the turnout.
+  ///
+  /// ```examplec
+  /// >>> cetz.canvas({
+  /// >>> import rts.draw: *
+  /// track((), (east: 3), name: "tr-1")
+  /// turnout("tr-1.1", size: 0.8)
+  /// track((), (north-east: 1), (east: 1))
+  /// >>> })
+  /// ```
+  /// -> int | float
+  size: 0.4,
+
   /// Anchor name.
   /// -> none | str
   name: none,
@@ -281,11 +327,15 @@
   /// -> bool
   strict: false,
 ) = {
+  assert(
+    type(size) in (int, float) and size > 0,
+    message: "The size of a turnout has to be a number greater than zero, got " + repr(size),
+  )
+
   let type-def = (
     name: "turnout",
     default-styles: (fill: auto, stroke: none),
-    // The length of the side of the triangle on a horizontal track
-    size: 0.4,
+    size: size,
     // The triangle between the turnout and the two points where its sides end
     draw: (p1, p2, ..styles) => cetz.draw.line((0, 0), p1, p2, ..styles),
   )
