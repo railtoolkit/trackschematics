@@ -176,4 +176,9 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
 >>>line((), (south-east: 1), stroke: gray, mark: none)
 ```)
 
-#tidy.show-module(docs, style: tidy.styles.default)
+// An example in the documentation of an element does not break across pages either
+#let style = dictionary(tidy.styles.default)
+#tidy.show-module(docs, style: (
+  ..style,
+  show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
+))

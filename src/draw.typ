@@ -183,12 +183,17 @@
 /// Draws a turnout.
 ///
 /// Connecting tracks are automatically detected and a turnout is drawn as soon as the turnout is connected on all three sides.
-/// The Symbol is automatically placed in the correct orientation.
+/// The legs of a turnout are the tracks that end at, start at or run through it.
+/// They can be drawn before or after the turnout, in any order.
+/// Two tracks on top of each other count twice.
+/// The symbol is automatically placed in the correct orientation.
 ///
-/// Turnouts are only drawn if the match the angle pattern of the two types:
+/// Turnouts are only drawn if the legs match one of these angle patterns:
 ///
 /// - straight + 45° diverging branch
 /// - two 45° diverging branches
+/// - straight + a 45° diverging branch on each side (three way)
+/// - two straight tracks crossing at 45° (slip)
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -206,7 +211,7 @@
 /// >>> })
 /// ```
 ///
-/// Three way switches are supported
+/// #block(sticky: true)[Three way switches are supported]
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -218,7 +223,7 @@
 /// >>> })
 /// ```
 ///
-/// With four connections the switch converts to a slip switch
+/// #block(sticky: true)[With four connections the switch converts to a slip switch]
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -228,6 +233,14 @@
 /// turnout("tr-1.2")
 /// >>> })
 /// ```
+///
+/// A turnout with fewer than three legs, or with legs that match none of the patterns, is not drawn and nothing says so.
+/// With `strict: true` the latter is an error, unless a track that is drawn later can still add the missing leg.
+///
+/// A turnout is drawn once, when its legs are known. Tracks that are drawn later lie on top of it.
+///
+/// A turnout knows the tracks of its group and the tracks that were drawn before the group, but not the tracks of other groups.
+/// A turnout outside of a group does not see the tracks in the group, so legs that come from them are missing.
 ///
 #let turnout(
   /// Positional coordinate to draw the turnout.
