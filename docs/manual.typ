@@ -18,7 +18,8 @@
   c.fold(raw(""), (acc, code) => if type(code) == str { raw(acc.text + code) } else { raw(acc.text + code.text) })
 }
 
-#let example(code) = tidy.show-example.show-example(
+// An example does not break across pages
+#let example(code) = block(breakable: false, tidy.show-example.show-example(
   wrap-code(code),
   scope: (
     cetz: cetz,
@@ -27,7 +28,7 @@
   mode: "code",
   code-block: block.with(radius: 3pt, stroke: .5pt + luma(200)),
   preview-block: block.with(radius: 3pt, fill: rgb("#e4e5ea")),
-)
+))
 
 #let t(type) = {
   tidy.styles.default.show-type(type, style-args: (colors: tidy.styles.default.colors))
@@ -103,12 +104,20 @@ track(
 
 To position elements on a referenced track.
 
-#t-raw[#t("str").#t("number")] or #t-raw[(name: #t("str"), anchor: #t("number"))]
+#t-raw[#t("str").#t("int")] or #t-raw[(name: #t("str"), anchor: #t("number"))]
 
 The syntax is identical to the anchor syntax of CeTZ.
 For tracks the default functionality of CeTZ is overwritten to match with the length calculations of track schematics.
+A position counts the steps of the grid along the track, also on a diagonal.
+Position 1 of a track from (1, 1) to (2, 2) is its end at (2, 2), and not the point at a length of 1 along the line.
+
+In the short form a position is a whole number, because a dot separates the parts of a name.
+For a position with decimals use the long form with a number, for example #t-raw[(name: "tr-1", anchor: 1.5)].
 
 The default anchors #t-raw[start] and #t-raw[end] are also supported.
+
+A track in a group is reached with the name of the group in front, like every element of CeTZ:
+#t-raw["group.tr-1.2"] or #t-raw[(name: "group", anchor: ("tr-1", 1.5))].
 
 
 #example(```typc
@@ -135,6 +144,17 @@ circle("tr-1.end", fill: green)
 >>>content("purple.end", [1], anchor: "north")
 >>>content("orange.end", [4], anchor: "north")
 >>>content("green.end", [end], anchor: "south")
+```)
+
+#example(```typc
+// A position on a track in a group, which is moved up by one here
+group(name: "station", {
+  translate((0, 1))
+  track((0, 0), (east: 2), (north-east: 2), (east: 2), name: "tr-1")
+})
+circle("station.tr-1.3", radius: .15, fill: purple, stroke: none)
+// A position with decimals needs the long form with a number
+circle((name: "station", anchor: ("tr-1", 3.5)), radius: .15, fill: orange, stroke: none)
 ```)
 
 === Track intersection in cardinal direction
