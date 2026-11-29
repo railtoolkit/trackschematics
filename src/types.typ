@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz, init, track-points-in-frame
-#import "/src/utils/track.typ": point-eq
+#import "/src/utils/track.typ": point-eq, pos-on-track
 #import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-ports
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
@@ -52,6 +52,51 @@
   styles
 }
 
+// Positions on a track are anchors of the track, like the anchors of every CeTZ
+// element, so they work for tracks in groups too: "track.2" and "group.track.2".
+// In the short form a position is a whole number of steps of the grid along the
+// track, also on diagonals. A dot separates the parts of a name, so a position with
+// decimals needs the long form with a number: (name: "track", anchor: 1.5). Every
+// other anchor is left to CeTZ.
+#let track-anchors(original, name, pts, transform) = anchor => {
+  // "track.2" gives the part after the name as an array of the parts between the
+  // dots, so "track.1.5" is ("1", "5"). The long form gives the anchor as it is.
+  let value = if type(anchor) != array or anchor.len() == 0 {
+    anchor
+  } else if anchor.len() == 1 {
+    anchor.first()
+  } else if anchor.all(part => type(part) == str) {
+    anchor.join(".")
+  } else {
+    anchor
+  }
+
+  if type(value) == str and value.match(regex("^-?\d*\.\d+$")) != none {
+    assert(
+      false,
+      message: "\"" + value + "\" is not a position on track \"" + name + "\". "
+        + "In the short form a position is a whole number, because a dot separates the parts of a name. "
+        + "For a position with decimals use the long form with a number: (name: \"" + name + "\", anchor: " + value
+        + "), or (name: \"<group>\", anchor: (\"" + name + "\", " + value + ")) for a track in a group.",
+    )
+  }
+
+  let position = if type(value) in (int, float, decimal) {
+    value
+  } else if type(value) == str and value.match(regex("^-?\d+$")) != none {
+    float(value)
+  } else {
+    none
+  }
+
+  if position == none {
+    return original(anchor)
+  }
+
+  // pts are in the frame of the track, an anchor is a point of the canvas
+  cetz.util.apply-transform(transform, pos-on-track(pts, name, float(position)))
+}
+
 #let track-type(type-def, points, name: none, ..args) = {
   base-type(type-def)
 
@@ -79,6 +124,14 @@
     cetz.draw.get-ctx(ctx => draw-finished-turnouts(ctx))
 
     (type-def.draw)(pts, ..styles)
+
+    // Positions on the track are anchors of the track
+    if name != none {
+      cetz.draw.set-ctx(ctx => {
+        ctx.nodes.at(name).anchors = track-anchors(ctx.nodes.at(name).anchors, name, pts, ctx.transform)
+        ctx
+      })
+    }
   })
 }
 

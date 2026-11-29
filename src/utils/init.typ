@@ -1,10 +1,5 @@
 #import "@preview/cetz:0.5.2"
-#import "/src/utils/track.typ": drawables-to-points, pos-on-track
-
-// https://github.com/typst/typst/issues/6599#issuecomment-3074406059
-#let is-floatable(x) = (
-  type(x) in (bool, decimal, float, int) or (type(x) == str and x.match(regex("\A-?(?:\d+|\d*\.\d*)\z")) != none)
-)
+#import "/src/utils/track.typ": drawables-to-points
 
 // Tracks are stored with the transform that was active when they were drawn,
 // because translate, scale and rotate groups change the coordinate frame.
@@ -34,27 +29,6 @@
     })
 
     cetz.draw.register-coordinate-resolver((ctx, c) => {
-      // Resolves coordinates referring to track
-      // element("track-1.1")
-      if type(c) == str and c.contains(".") {
-        let (name, ..anchor) = c.split(".")
-
-        // "track-1.1.5" is position 1.5: put the parts after the name back together
-        anchor = anchor.join(".")
-
-        if name in ctx.trackschematics.tracks and is-floatable(anchor) {
-          c = pos-on-track(track-points-in-frame(ctx.trackschematics.tracks.at(name), ctx.transform), name, float(anchor))
-        }
-      }
-
-      // Resolves coordinates referring to track
-      // element((name: "track-1", anchor: 1))
-      if type(c) == dictionary and "name" in c.keys() and "anchor" in c.keys() and is-floatable(c.anchor) {
-        if c.name in ctx.trackschematics.tracks and is-floatable(c.anchor) {
-          c = pos-on-track(track-points-in-frame(ctx.trackschematics.tracks.at(c.name), ctx.transform), c.name, float(c.anchor))
-        }
-      }
-
       // Shortcut for drawing in cardinal directions
       if (type(c) == dictionary and c.keys().len() == 1) {
         let key = c.keys().at(0)
