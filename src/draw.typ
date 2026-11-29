@@ -271,6 +271,20 @@
   /// -> auto | none | length | color | gradient | stroke | tiling | dictionary
   stroke: auto,
 
+  /// Size of the triangle that marks the turnout: the length of its side on a horizontal track, in grid units.
+  /// On a diagonal the side is longer by a factor of $sqrt(2)$, so that its end stays on the edge of a square around the turnout.
+  ///
+  /// ```examplec
+  /// >>> cetz.canvas({
+  /// >>> import rts.draw: *
+  /// track((), (east: 3), name: "tr-1")
+  /// turnout("tr-1.1", size: 0.8)
+  /// track((), (north-east: 1), (east: 1))
+  /// >>> })
+  /// ```
+  /// -> int | float
+  size: 0.4,
+
   /// Anchor name.
   /// -> none | str
   name: none,
@@ -281,11 +295,15 @@
   /// -> bool
   strict: false,
 ) = {
+  assert(
+    type(size) in (int, float) and size > 0,
+    message: "The size of a turnout has to be a number greater than zero, got " + repr(size),
+  )
+
   let type-def = (
     name: "turnout",
     default-styles: (fill: auto, stroke: none),
-    // The length of the side of the triangle on a horizontal track
-    size: 0.4,
+    size: size,
     // The triangle between the turnout and the two points where its sides end
     draw: (p1, p2, ..styles) => cetz.draw.line((0, 0), p1, p2, ..styles),
   )
