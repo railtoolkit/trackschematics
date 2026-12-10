@@ -3,9 +3,18 @@
 
 #import "/src/lib.typ" as railtoolkit-trackschematic
 
+#let package = toml("/typst.toml").package
+
+#set document(
+  title: [RailToolKit track schematics],
+  author: package.authors,
+  description: package.description,
+  keywords: package.keywords,
+)
+
 #let docs = tidy.parse-module(
   read("/src/draw.typ"),
-  name: "Elements",
+  name: "Drawing elements",
   require-all-parameters: true,
   scope: (
     cetz: cetz,
@@ -35,6 +44,29 @@
 }
 
 #let t-raw(content) = text(font: "DejaVu Sans Mono", size: 0.8em, content)
+
+#align(center)[
+  #title()
+
+  #text(size: 1.2em, package.description)
+
+  #v(1em)
+
+  #grid(
+    columns: 2,
+    column-gutter: 1em,
+    row-gutter: 0.65em,
+    align: (right, left),
+    text(fill: luma(100))[Version], package.version,
+    text(fill: luma(100))[Authors], package.authors.join(", "),
+    text(fill: luma(100))[License], package.license,
+    text(fill: luma(100))[Repository], link(package.repository),
+  )
+]
+
+#outline(depth: 3)
+
+#pagebreak()
 
 == Coordinates
 
@@ -182,3 +214,9 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
   ..style,
   show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
 ))
+
+== Customizing symbols
+
+=== Turnout symbol
+
+_Placeholder: the elements of a turnout and how to change its symbol._
