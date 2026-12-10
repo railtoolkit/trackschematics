@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/railtoolkit-logo.svg" alt="RailToolKit" width="400"></p>
+
 # RailToolkit track schematics
 
 [![License: ISC][license-img]][license-url]

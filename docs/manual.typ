@@ -12,6 +12,26 @@
   keywords: package.keywords,
 )
 
+// The footer has the name and version of the package and the page number, except on the title page
+#set page(footer: context {
+  if counter(page).get().first() > 1 {
+    set text(size: 0.85em, fill: luma(100))
+    grid(
+      columns: (1fr, auto),
+      [#package.name #package.version], counter(page).display(),
+    )
+  }
+})
+
+// Chapters and sections are numbered, deeper headings such as the parameters of an element are not
+#set heading(numbering: (..numbers) => if numbers.pos().len() <= 2 { numbering("1.1", ..numbers) })
+
+// Every chapter starts on a new page. The title of the table of contents is not a chapter.
+#show heading.where(level: 1, outlined: true): it => {
+  pagebreak(weak: true)
+  it
+}
+
 #let docs = tidy.parse-module(
   read("/src/draw.typ"),
   name: "Drawing elements",
@@ -46,7 +66,9 @@
 #let t-raw(content) = text(font: "DejaVu Sans Mono", size: 0.8em, content)
 
 #align(center)[
-  #title()
+  #image("railtoolkit-logo.svg", width: 75%, alt: "RailToolKit")
+  #show title: set text(size: 2.2em)
+  #title[track schematics]
 
   #text(size: 1.2em, package.description)
 
@@ -64,18 +86,18 @@
   )
 ]
 
-#outline(depth: 3)
+#v(1fr)
 
-#pagebreak()
+#outline(depth: 2)
 
-== Coordinates
+= Coordinates
 
 This package adopts the CeTZ coordinate system. All of CeTZ's coordinate definitions also work within this package.
 For further reading consult the #link("https://cetz-package.github.io/docs/basics/coordinate-systems/")[CeTZ documentation].
 
 To simplify the process of drawing track infrastructure, several options for defining coordinates have been added.
 
-=== Relative position in cardinal direction
+== Relative position in cardinal direction
 
 #grid(
   columns: (1fr, 1fr),
@@ -132,7 +154,7 @@ track(
 >>>content("sw", [(south-west: 1)], anchor: "south-east")
 ```)
 
-=== Position on track
+== Position on track
 
 To position elements on a referenced track.
 
@@ -189,7 +211,7 @@ circle("station.tr-1.3", radius: .15, fill: purple, stroke: none)
 circle((name: "station", anchor: ("tr-1", 3.5)), radius: .15, fill: orange, stroke: none)
 ```)
 
-=== Track intersection in cardinal direction
+== Track intersection in cardinal direction
 
 Draw the track until it intersects with the specified track.
 
@@ -210,13 +232,21 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
 
 // An example in the documentation of an element does not break across pages either
 #let style = dictionary(tidy.styles.default)
-#tidy.show-module(docs, style: (
-  ..style,
-  show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
-))
+= Drawing elements
 
-== Customizing symbols
+#tidy.show-module(
+  docs,
+  first-heading-level: 1,
+  show-module-name: false,
+  show-outline: false,
+  style: (
+    ..style,
+    show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
+  ),
+)
 
-=== Turnout symbol
+= Customizing symbols
+
+== Turnout symbol
 
 _Placeholder: the elements of a turnout and how to change its symbol._
