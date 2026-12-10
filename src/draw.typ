@@ -282,8 +282,9 @@
 /// >>> })
 /// ```
 ///
-/// A turnout with fewer than three legs, or with legs that match none of the patterns, is not drawn and nothing says so.
-/// With `strict: true` the latter is an error, unless a track that is drawn later can still add the missing leg.
+/// A turnout with fewer than three legs is not drawn and nothing says so.
+/// A turnout with legs that match none of the patterns is an error, unless a track that is drawn later can still add the missing leg.
+/// With `strict: false` it is left out without a message.
 ///
 /// A turnout is drawn once, when its legs are known. Tracks that are drawn later lie on top of it.
 ///
@@ -322,10 +323,10 @@
   name: none,
 
   /// Raise an error if the legs of the turnout fit no turnout that can be drawn.
-  /// By default such a turnout is left out without a message. A turnout is only
-  /// reported when no track that is drawn later can still add a missing leg.
+  /// A turnout is only reported when no track that is drawn later can still add a
+  /// missing leg. With `false` such a turnout is left out without a message.
   /// -> bool
-  strict: false,
+  strict: true,
 ) = {
   assert(
     type(size) in (int, float) and size > 0,

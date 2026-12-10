@@ -135,7 +135,7 @@
   })
 }
 
-#let turnout-type(type-def, point, name: none, strict: false, ..args) = {
+#let turnout-type(type-def, point, name: none, strict: true, ..args) = {
   base-type(type-def)
 
   assert("draw" in type-def.keys())
