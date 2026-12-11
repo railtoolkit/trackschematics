@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz, init, track-points-in-frame
-#import "/src/utils/track.typ": point-eq, pos-on-track
+#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, point-eq, pos-on-track
 #import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-ports
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
@@ -73,7 +73,7 @@
     anchor
   }
 
-  if type(value) == str and value.match(regex("^-?\d*\.\d+$")) != none {
+  if is-decimal-short-form(value) {
     assert(
       false,
       message: "\"" + value + "\" is not a position on track \"" + name + "\". "
@@ -85,7 +85,7 @@
 
   let position = if type(value) in (int, float, decimal) {
     value
-  } else if type(value) == str and value.match(regex("^-?\d+$")) != none {
+  } else if is-whole-position(value) {
     float(value)
   } else {
     none
