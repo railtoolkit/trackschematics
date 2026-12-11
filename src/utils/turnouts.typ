@@ -83,6 +83,8 @@
 }
 
 #let drawing-angles-in-allowed-combination(angles, allowed-angles, max-drawing-angle: 45deg) = {
+  // The legs in their order around the turnout, so that every leg is followed by its
+  // neighbour. Only the legs are sorted: the gaps between them keep that order.
   let angles = angles.map(normalize-angle).sorted()
 
   let drawing-angles = ()
