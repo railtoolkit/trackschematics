@@ -20,17 +20,12 @@
 
   let (default-styles, name) = type-def
 
-  // Add default styles for type if not added yet
+  // Add the default styles of the type, keeping the styles that the user has set before
   cetz.draw.set-ctx(ctx => {
-    if name not in ctx.style {
-      let style = default-styles
+    let user-style = ctx.style.at(name, default: (:))
+    let style = cetz.styles.resolve(default-styles, merge: user-style)
 
-      // Respect previously set styles by the user
-      if name in ctx.style {
-        style = cetz.styles.resolve(style, merge: ctx.style.at(name))
-      }
-
-      // Add styles to ctx
+    if style != user-style {
       ctx.style = cetz.styles.merge(ctx.style, ((name): style))
     }
 
