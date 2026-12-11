@@ -9,19 +9,11 @@
 // noise in the coordinates of the tracks does not make a turnout disappear.
 #let snap(a) = calc.round(a.deg(), digits: 4) * 1deg
 
-// An angle from 0° up to, but not including, 360°, rounded like in snap
+// An angle from 0° up to, but not including, 360°, rounded like in snap. It wraps the
+// degrees, not the angle: 495° minus 360° as an angle is 135.00000000000003°.
 #let normalize-angle(a) = {
-  a = snap(a)
-
-  while a < 0deg {
-    a += 360deg
-  }
-
-  while a >= 360deg {
-    a -= 360deg
-  }
-
-  a
+  let degrees = calc.round(calc.rem-euclid(calc.round(a.deg(), digits: 4), 360), digits: 4)
+  degrees * 1deg
 }
 
 /// Angles of the legs that a track (given by its points) contributes to a turnout at
