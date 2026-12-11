@@ -32,14 +32,14 @@
 
 = Turnout symbol
 
-A symbol has to work with what the library finds at a turnout.
-This chapter defines the terms for it: the center, the legs, the gaps and the short gaps.
-The figures show the tracks only, the turnout and its symbol are left out.
+A turnout symbol must be compatible with the track geometry detected by the library. This chapter introduces the terminology used to describe it: the center, the legs, the gaps, and the short gaps.
+
+The figures show only the track geometry; the turnouts and their symbols are omitted.
 
 == Legs
 
-A turnout is placed at a point, its _center_.
-The library looks at the tracks at the center and finds the _legs_ of the turnout.
+A turnout is positioned at a specific point, called its _center_.
+The library examines the tracks connected to this point to identify the turnout's _legs_.
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
@@ -62,13 +62,19 @@ track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
 >>>content((4, 1), [tr-2], anchor: "west")
 ```)
 
-/ Center: The point that is given to `turnout`.
-/ Track: A `track` that ends at, starts at or runs through the center.
-/ Leg: The part of a track that leads away from the center in one direction. A track that ends or starts at the center gives one leg, a track that runs through or bends at the center gives two. Two tracks on top of each other give two legs.
+/ Center: The point passed to turnout.
 
-The direction of a leg is the direction of its first segment at the center. It is an angle counterclockwise from east, from 0° up to, but not including, 360°: south-east is 315°, not −45°.
-The angle is absolute. It does not depend on the other legs or on how the turnout is used.
-Counterclockwise around the center, the legs come in the order of their angles, whichever track was drawn first.
+/ Track: A track that ends at, starts at, or runs through the center.
+
+/ Leg: A part of a track extending away from the center in one direction.
+- A track that starts or ends at the center contributes one leg.
+- A track that runs through or bends at the center contributes two legs.
+- Two overlapping tracks contribute two legs.
+The direction of a leg is defined by the direction of its first segment at the center. It is expressed as an absolute angle measured counterclockwise from east, in the range [0°, 360°). For example, south-east is 315°, not −45°.
+
+Leg directions are absolute: they do not depend on the other legs or on how the turnout is used.
+
+The legs are ordered counterclockwise around the center by their angles, regardless of the order in which the tracks were drawn.
 
 == Gaps
 
@@ -84,16 +90,17 @@ track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
 >>>}
 ```)
 
-/ Gap: The angle between two neighbouring legs, going around the center. There are as many gaps as legs, and together they make 360°. A gap of 180° is a side of the center without a leg.
-/ Short gap: A smallest gap of the turnout. A turnout has one or two of them. Here it is the gap of 45°.
+/ Gap: The angle between two consecutive legs when going around the center. A turnout has as many gaps as legs, and the sum of all gaps is always 360°. A gap of 180° represents a side of the center with no leg.
 
-Going around the center, the gaps of a turnout have to be one of these four sequences:
+/ Short gap: The smallest gap of a turnout. A turnout has either one or two short gaps. In this example, the short gap is 45°.
 
-- 45°, 135°, 180°: a simple turnout
-- 90°, 135°, 135°: a symmetric turnout
-- 45°, 45°, 135°, 135°: a three-way turnout
-- 45°, 135°, 45°, 135°: a slip
+When going around the center, the gaps of a turnout must follow one of these four sequences:
+- 45°, 135°, 180°: Simple turnout
+- 90°, 135°, 135°: Symmetric turnout
+- 45°, 45°, 135°, 135°: Three-way turnout
+- 45°, 135°, 45°, 135°: Slip
+The order of the gaps matters. For example, a slip and a three-way turnout have the same gap angles (two gaps of 45° and two of 135°), but arranged differently: in a slip, the short gaps alternate with the larger gaps; in a three-way turnout, the two short gaps are adjacent.
 
-The order of the gaps matters: the slip and the three-way turnout have the same gaps, two of 45° and two of 135°, which alternate in the slip and are next to each other in the three-way turnout.
-It does not matter where the sequence starts or in which direction it is read, so a turnout can be rotated and mirrored: the angles of the legs change, the gaps do not.
-Two legs in the same direction make a gap of 0°, which no turnout has. Any other legs make no turnout either.
+The sequence can start at any gap and be read in either direction. This means that turnouts can be rotated or mirrored without changing their gap sequence. The absolute angles of the legs change, but the gaps remain the same.
+
+Two legs pointing in the same direction create a gap of 0°, which is not valid for a turnout. Any other arrangement of leg directions that does not match one of the four sequences above is also invalid.
