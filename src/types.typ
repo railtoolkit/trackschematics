@@ -58,6 +58,8 @@
 // track, also on diagonals. A dot separates the parts of a name, so a position with
 // decimals needs the long form with a number: (name: "track", anchor: 1.5). Every
 // other anchor is left to CeTZ.
+//
+// Every element can be placed on a position of a track this way, a signal for example.
 #let track-anchors(original, name, pts, transform) = anchor => {
   // "track.2" gives the part after the name as an array of the parts between the
   // dots, so "track.1.5" is ("1", "5"). The long form gives the anchor as it is.

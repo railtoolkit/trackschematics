@@ -36,6 +36,8 @@
       ctx
     })
 
+    // Positions on a track, like "track.2", are not resolved here but by the anchors of
+    // the track, see track-anchors
     cetz.draw.register-coordinate-resolver((ctx, c) => {
       // Shortcut for drawing in cardinal directions
       if (type(c) == dictionary and c.keys().len() == 1) {
