@@ -1,5 +1,5 @@
-#import "/src/utils/init.typ": cetz, init, track-points-in-frame
-#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, point-eq, pos-on-track
+#import "/src/utils/init.typ": cetz, init, resolve-rounded, track-points-in-frame
+#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track
 #import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-legs
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
@@ -108,7 +108,7 @@
   assert(points.len() > 1, message: "track expects at least two points, got " + str(points.len()))
 
   cetz.draw.get-ctx(ctx => {
-    let (ctx, ..pts) = cetz.coordinate.resolve(ctx, ..points)
+    let (ctx, ..pts) = resolve-rounded(ctx, ..points)
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     cetz.draw.set-ctx(ctx => {
@@ -145,11 +145,11 @@
 
   cetz.draw.get-ctx(ctx => {
     let center-raw = point
-    let (ctx, center) = cetz.coordinate.resolve(ctx, center-raw)
+    let (ctx, center) = resolve-rounded(ctx, center-raw)
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     assert(
-      ctx.trackschematics.turnouts.find(t => point-eq(t.center, center)) == none,
+      ctx.trackschematics.turnouts.find(t => t.center == center) == none,
       message: element-to-string("turnout", center-raw, name)
         + "A turnout was already placed at this position. Only one turnout per position is allowed.",
     )
@@ -200,19 +200,19 @@
   assert("draw" in type-def.keys())
 
   cetz.draw.get-ctx(ctx => {
-    let (ctx, point) = cetz.coordinate.resolve(ctx, point)
+    let (ctx, point) = resolve-rounded(ctx, point)
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     let dir
     for track in ctx.trackschematics.tracks.values() {
       let pts = track-points-in-frame(track, ctx.transform)
 
-      if point-eq(pts.at(0), point) {
+      if pts.at(0) == point {
         dir = cetz.vector.angle2(pts.at(1), point)
         break
       }
 
-      if point-eq(pts.at(-1), point) {
+      if pts.at(-1) == point {
         dir = cetz.vector.angle2(pts.at(-2), point)
         break
       }

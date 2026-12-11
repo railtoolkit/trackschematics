@@ -1,12 +1,12 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
-#import "/src/utils/track.typ": point-eq
+#import "/src/utils/init.typ": resolve-rounded
 #import "/tests/util.typ": cetz
 
 #set page(width: auto, height: auto, margin: 1em)
 
-// The points that CeTZ computes can differ from the expected ones in the last bits.
-#let resolve(ctx, ..coordinates) = cetz.coordinate.resolve(ctx, ..coordinates)
-#let same(found, expected) = point-eq(found, expected)
+// The points are rounded, so they are the expected ones exactly.
+#let resolve(ctx, ..coordinates) = resolve-rounded(ctx, ..coordinates)
+#let same(found, expected) = found == (..expected, 0)
 
 // Positions on a track are anchors of the track, so every element can be placed on one,
 // a signal for example: elements of CeTZ, elements of the package, and symbols that

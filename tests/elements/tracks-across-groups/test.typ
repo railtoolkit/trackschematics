@@ -1,6 +1,7 @@
 #set page(width: auto, height: auto, margin: 1em)
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
+#import "/src/utils/init.typ": resolve-rounded
 #import "/tests/util.typ": cetz
 
 // Tracks outside of a group and tracks in a group are connected. The tracks of the
@@ -64,13 +65,11 @@
 
   // The tracks are connected, and the positions are where they have to be
   get-ctx(ctx => {
-    let point(coordinate) = cetz.coordinate.resolve(ctx, coordinate).at(1)
-
     let check(coordinate, expected) = {
-      let (x, y, ..) = point(coordinate)
+      let (_, point) = resolve-rounded(ctx, coordinate)
       assert(
-        calc.abs(x - expected.at(0)) < 1e-6 and calc.abs(y - expected.at(1)) < 1e-6,
-        message: repr(coordinate) + " is at " + repr((x, y)) + ", expected " + repr(expected),
+        point.slice(0, 2) == expected,
+        message: repr(coordinate) + " is at " + repr(point.slice(0, 2)) + ", expected " + repr(expected),
       )
     }
 

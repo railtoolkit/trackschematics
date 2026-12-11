@@ -1,69 +1,31 @@
-#import "/src/utils/init.typ": cetz
+#import "/src/utils/init.typ": cetz, point-digits
 
-// Coordinates are compared with a tolerance. Positions on tracks are computed
-// with floating point arithmetic, so points that should be equal can differ in
-// the last bits.
-#let eps = 1e-6
-
-// Written out instead of zip, all and a closure: this is called for every turnout
-// and every segment of every track, so it is the hottest function of the package.
-#let point-eq(a, b) = (
-  calc.abs(a.at(0) - b.at(0)) <= eps
-    and calc.abs(a.at(1) - b.at(1)) <= eps
-    and calc.abs(a.at(2, default: 0) - b.at(2, default: 0)) <= eps
-)
-
-// A point that is farther than this outside the bounding box of a segment is not
-// on it. The margin is larger than the tolerance of the exact test below (a point
-// can be off a diagonal segment by up to 2.5 * eps), so the box never rejects a
-// point that the exact test would accept.
-#let box-margin = 3 * eps
+// The points are rounded, see point-digits, so they are compared with ==. Only whether a
+// point is on a line needs a tolerance: a point on a line that is not horizontal,
+// vertical or diagonal, (1, 1/3) on the line from (0, 0) to (3, 1) for example, is
+// rounded off the line, and so are the ends of the line. Rounding moves each of them by
+// up to half a unit of the last digit in x and in y, so the point can be up to √2 units
+// away from the line.
+#let line-tolerance = 2 * calc.pow(10.0, -point-digits)
 
 #let point-is-on-line(currPoint, point1, point2) = {
   // https://stackoverflow.com/questions/11907947/how-to-check-if-a-point-lies-on-a-line-between-2-other-points
 
-  // Cheap rejection first: most turnouts are far from most segments
   let (cx, cy) = (currPoint.at(0), currPoint.at(1))
   let (x1, y1, x2, y2) = (point1.at(0), point1.at(1), point2.at(0), point2.at(1))
 
-  if (
-    cx < calc.min(x1, x2) - box-margin
-      or cx > calc.max(x1, x2) + box-margin
-      or cy < calc.min(y1, y2) - box-margin
-      or cy > calc.max(y1, y2) + box-margin
-  ) {
+  // In the box of the segment. Rounding keeps the order of numbers, so a point of the
+  // segment is in it, also rounded. This is cheap and comes first: most turnouts are
+  // far from most segments.
+  if cx < calc.min(x1, x2) or cx > calc.max(x1, x2) or cy < calc.min(y1, y2) or cy > calc.max(y1, y2) {
     return false
   }
 
-  if point-eq(currPoint, point1) or point-eq(currPoint, point2) {
-    return true
-  }
+  // On the line: cross / length of the segment is the distance of the point from it
+  let (dxl, dyl) = (x2 - x1, y2 - y1)
+  let cross = (cx - x1) * dyl - (cy - y1) * dxl
 
-  let dxc = currPoint.at(0) - point1.at(0)
-  let dyc = currPoint.at(1) - point1.at(1)
-
-  let dxl = point2.at(0) - point1.at(0)
-  let dyl = point2.at(1) - point1.at(1)
-
-  // cross / length of the segment is the distance of the point from the line
-  let cross = dxc * dyl - dyc * dxl
-  if calc.abs(cross) > eps * calc.sqrt(dxl * dxl + dyl * dyl) {
-    return false
-  }
-
-  if (calc.abs(dxl) >= calc.abs(dyl)) {
-    if dxl > 0 {
-      return point1.at(0) - eps <= currPoint.at(0) and currPoint.at(0) <= point2.at(0) + eps
-    } else {
-      return point2.at(0) - eps <= currPoint.at(0) and currPoint.at(0) <= point1.at(0) + eps
-    }
-  } else {
-    if dyl > 0 {
-      return point1.at(1) - eps <= currPoint.at(1) and currPoint.at(1) <= point2.at(1) + eps
-    } else {
-      return point2.at(1) - eps <= currPoint.at(1) and currPoint.at(1) <= point1.at(1) + eps
-    }
-  }
+  calc.abs(cross) <= line-tolerance * calc.sqrt(dxl * dxl + dyl * dyl)
 }
 
 // The text of an anchor that is a position on a track in the short form, "track.2":

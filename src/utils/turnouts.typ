@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz
-#import "/src/utils/track.typ": point-eq, point-is-on-line
+#import "/src/utils/track.typ": point-is-on-line
 #import "/src/utils/error.typ": degrees, element-to-string
 
 // The terms of this file (center, leg, gap and short gap) are defined in the
@@ -34,11 +34,11 @@
     let (p1, p2) = (pts.at(index), pts.at(index + 1))
 
     if point-is-on-line(center, p1, p2) {
-      if not point-eq(center, p1) {
+      if center != p1 {
         legs.push(cetz.vector.angle2(center, p1))
       }
 
-      if not point-eq(center, p2) {
+      if center != p2 {
         legs.push(cetz.vector.angle2(center, p2))
       }
     }

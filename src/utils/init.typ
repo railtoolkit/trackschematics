@@ -1,5 +1,19 @@
 #import "@preview/cetz:0.5.2"
 
+// Points are rounded to this many digits after the decimal point, so that points that
+// are the same compare equal with ==: floating point arithmetic can leave a difference
+// in the last bits, for example after a point is turned from one frame into another.
+#let point-digits = 6
+
+#let round-point(point) = point.map(value => calc.round(value, digits: point-digits))
+
+/// Like `cetz.coordinate.resolve`, but the points are rounded to `point-digits`.
+#let resolve-rounded(ctx, ..coordinates) = {
+  let (ctx, ..points) = cetz.coordinate.resolve(ctx, ..coordinates)
+
+  (ctx, ..points.map(round-point))
+}
+
 // The points of a drawn element, in the frame that is active now. It takes the drawables
 // and the transform, not the context and not cetz: passing the module to a function
 // costs about 0.6 ms for every call.
@@ -11,13 +25,14 @@
 
 // Tracks are stored with the transform that was active when they were drawn,
 // because translate, scale and rotate groups change the coordinate frame.
-// Returns the points of such a track in the frame that is active now.
+// Returns the points of such a track in the frame that is active now, rounded to
+// `point-digits`.
 #let track-points-in-frame(track, transform) = {
   if track.transform == transform {
     return track.pts
   }
 
-  cetz.util.revert-transform(transform, ..cetz.util.apply-transform(track.transform, ..track.pts))
+  cetz.util.revert-transform(transform, ..cetz.util.apply-transform(track.transform, ..track.pts)).map(round-point)
 }
 
 #let init() = {

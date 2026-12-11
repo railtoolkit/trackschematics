@@ -1,6 +1,7 @@
 #set page(width: auto, height: auto, margin: 1em)
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
+#import "/src/utils/init.typ": resolve-rounded
 #import "/tests/util.typ": cetz
 
 // Positions on a track are anchors of the track, so they work for tracks in groups,
@@ -57,9 +58,9 @@
   // The positions are where they have to be, whatever the group does to the track
   get-ctx(ctx => {
     let check(coordinate, expected) = {
-      let (_, point) = cetz.coordinate.resolve(ctx, coordinate)
+      let (_, point) = resolve-rounded(ctx, coordinate)
       assert(
-        calc.abs(point.at(0) - expected.at(0)) < 1e-6 and calc.abs(point.at(1) - expected.at(1)) < 1e-6,
+        point.slice(0, 2) == expected,
         message: repr(coordinate) + " is at " + repr(point.slice(0, 2)) + ", expected " + repr(expected),
       )
     }
