@@ -17,6 +17,13 @@
   assert(not is-whole-position(s), message: repr(s))
 }
 
+// Only the digits 0 to 9 count, not the digits of other scripts, which float() cannot read:
+// Arabic-Indic, fullwidth, and mixed with the digits 0 to 9
+#for s in ("٢", "-٣", "１２", "٢.٥", "１.５", "1.٥", "２.5") {
+  assert(not is-whole-position(s), message: repr(s))
+  assert(not is-decimal-short-form(s), message: repr(s))
+}
+
 // Every other anchor is left to CeTZ: the names of its anchors, numbers that are not
 // finished or are written in another way, a unit or a sign or a space or a line break
 // next to a number, and an empty text

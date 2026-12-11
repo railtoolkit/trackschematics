@@ -68,12 +68,12 @@
 
 // The text of an anchor that is a position on a track in the short form, "track.2":
 // a whole number of steps, also a negative one
-#let is-whole-position(value) = type(value) == str and value.match(regex("^-?\d+$")) != none
+#let is-whole-position(value) = type(value) == str and value.match(regex("^-?[0-9]+$")) != none
 
 // The text of a short form anchor with decimals, "track.1.5". It is not a position,
 // because a dot separates the parts of a name, and CeTZ would take it as a distance
 // along the path, in units of length and not in steps. Such an anchor is rejected.
-#let is-decimal-short-form(value) = type(value) == str and value.match(regex("^-?\d*\.\d+$")) != none
+#let is-decimal-short-form(value) = type(value) == str and value.match(regex("^-?[0-9]*\.[0-9]+$")) != none
 
 /// Position `pos` on the track `name`, which is given by its points.
 /// Takes the points instead of the context, so the caller decides where they come from.
