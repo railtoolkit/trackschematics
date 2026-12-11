@@ -152,37 +152,29 @@
   none
 }
 
-// Tracks that are drawn later can add legs to a turnout, and one more leg can turn
-// legs that fit no pattern into legs that do. Returns true if that is possible, or
-// if it cannot be ruled out.
-#let could-still-match(leg-angles) = {
-  for pattern in turnout-patterns {
-    let missing = pattern.gaps.len() - leg-angles.len()
+// Tracks that are drawn later can add legs to a turnout, but never take one away. So
+// the legs at `leg-angles` can still fit a pattern if they are some of the legs of the
+// pattern, turned and maybe mirrored, however many of its legs are missing. Two legs
+// at the same angle never can. `patterns` can be given to ask about other patterns.
+#let could-still-match(leg-angles, patterns: turnout-patterns) = {
+  let leg-angles = leg-angles.map(normalize-angle)
 
-    // Several legs missing: not tried, so assume that they can come
-    if missing > 1 {
-      return true
-    }
+  if leg-angles.dedup().len() < leg-angles.len() {
+    return false
+  }
 
-    if missing == 1 {
-      // The missing leg has the same angle to one of the legs as two legs of the
-      // pattern have to each other
-      let positions = pattern.gaps.fold((0deg,), (all, gap) => all + (all.last() + gap,)).slice(0, -1)
-      let distances = (
-        for a in positions {
-          for b in positions {
-            (snap(b - a),)
-          }
-        }
-      ).dedup()
+  for pattern in patterns {
+    // The angles of the legs of the pattern, from a first leg at 0°
+    let pattern-legs = pattern.gaps.fold((0deg,), (all, gap) => all + (all.last() + gap,)).slice(0, -1)
 
-      for leg in leg-angles {
-        for distance in distances {
-          let short-gaps = short-gaps-in-pattern(leg-angles + (leg + distance,), pattern.gaps)
+    // The pattern and its mirror image, turned so that each of its legs in turn lies
+    // on the first leg
+    for shape in (pattern-legs, pattern-legs.map(a => -a)) {
+      for a in shape {
+        let turned = shape.map(b => normalize-angle(b - a + leg-angles.first()))
 
-          if short-gaps != none {
-            return true
-          }
+        if leg-angles.all(leg => leg in turned) {
+          return true
         }
       }
     }

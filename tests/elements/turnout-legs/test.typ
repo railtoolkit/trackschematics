@@ -24,6 +24,13 @@
 #assert(not could-still-match((0deg, 45deg, 90deg, 135deg)))
 #assert(not could-still-match((0deg, 45deg, 90deg, 180deg, 225deg)))
 
+// However many legs are missing: legs that are some of the legs of a pattern, turned
+// or mirrored, can still fit it, others never. Only two legs can miss two, because a
+// turnout is looked at from three legs on, so these have two.
+#assert(could-still-match((0deg, 45deg)))
+#assert(could-still-match((90deg, 315deg)))
+#assert(not could-still-match((0deg, 10deg)))
+
 // The message names the legs from 0° up, and the angles that would fit
 #let message = no-pattern-message((180deg, 0deg, 90deg))
 #assert(message.contains("legs at 0°, 90°, 180°."))
@@ -83,3 +90,43 @@
     assert(not fits(order), message: repr(order))
   }
 }
+
+// Legs that are some of the legs of a pattern can still fit it, however many of its legs
+// are missing: in every order, a little off, with the angles from 180° up given below 0°,
+// and as the pattern or as its mirror image. A leg turned by 10° fits nothing with another
+// leg. `patterns` are the patterns that count, those of the package unless given.
+#let subsets(items) = range(1, calc.pow(2, items.len())).map(mask => (
+  items.enumerate().filter(((i, _)) => calc.rem(calc.quo(mask, calc.pow(2, i)), 2) == 1).map(((_, item)) => item)
+))
+
+#let check-missing-legs(legs, ..patterns) = {
+  for some in subsets(legs) {
+    for order in (some, some.rev()) {
+      assert(could-still-match(order, ..patterns), message: repr(order))
+
+      let off-grid = order.map(leg => (if leg >= 180deg { leg - 360deg } else { leg }) + 0.00001deg)
+      assert(could-still-match(off-grid, ..patterns), message: repr(off-grid))
+    }
+
+    if some.len() > 1 {
+      let turned = (some.first() + 10deg,) + some.slice(1)
+      assert(not could-still-match(turned, ..patterns), message: repr(turned))
+    }
+  }
+}
+
+#for (legs, _) in turnouts {
+  check-missing-legs(legs)
+}
+
+// Patterns that the package has not got: a simple turnout alone, whose mirror image is not
+// the pattern turned, and six legs 60° apart, which miss up to five
+#let simple = (patterns: ((gaps: (45deg, 135deg, 180deg)),))
+#check-missing-legs((90deg, 135deg, 270deg), ..simple)
+#check-missing-legs((90deg, 45deg, 270deg), ..simple)
+#assert(not could-still-match((0deg, 90deg, 180deg), ..simple))
+
+#let six = (patterns: ((gaps: (60deg,) * 6),))
+#check-missing-legs((15deg, 75deg, 135deg, 195deg, 255deg, 315deg), ..six)
+#assert(not could-still-match((0deg, 45deg), ..six))
+#assert(not could-still-match((0deg, 60deg, 120deg, 180deg, 240deg, 300deg, 0deg), ..six))
