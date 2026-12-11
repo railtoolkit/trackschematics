@@ -1,3 +1,5 @@
+#import "/src/utils/init.typ": cetz
+
 // Coordinates are compared with a tolerance. Positions on tracks are computed
 // with floating point arithmetic, so points that should be equal can differ in
 // the last bits.
@@ -86,7 +88,7 @@
   let length-sum = 0
   for (index, start) in points.slice(0, -1).enumerate() {
     let end = points.at(index + 1)
-    let diff = end.zip(start).map(((e, s)) => e - s)
+    let diff = cetz.vector.sub(end, start)
 
     let length = {
       if diff.at(0) != 0 {
@@ -103,9 +105,7 @@
     }
     
     let start-pos = length-sum - length
-    let factor = (pos - start-pos) / length
-
-    c = start.zip(diff).map(((s, d)) => s + d * factor)
+    c = cetz.vector.lerp(start, end, (pos - start-pos) / length)
     break
   }
 
