@@ -1,10 +1,10 @@
-#import "/src/utils/turnouts.typ": could-still-match, drawing-angles-for-legs, no-pattern-message
+#import "/src/utils/turnouts.typ": could-still-match, short-gaps-for-legs, no-pattern-message
 
 // Which legs fit a turnout, and which can never fit. A turnout with strict: true
 // only raises an error for legs that can never fit, because a track that is drawn
 // later can still add a missing leg.
 
-#let fits(angles) = drawing-angles-for-legs(angles) != none
+#let fits(leg-angles) = short-gaps-for-legs(leg-angles) != none
 
 // A turnout and a crossing, also turned and with floating point noise
 #assert(fits((0deg, 45deg, 180deg)))
@@ -63,7 +63,7 @@
 // Every order of the legs gives the same short gaps
 #for (legs, short-gaps) in turnouts {
   for order in permutations(legs) {
-    assert.eq(drawing-angles-for-legs(order), short-gaps, message: repr(order))
+    assert.eq(short-gaps-for-legs(order), short-gaps, message: repr(order))
   }
 }
 
@@ -72,7 +72,7 @@
   let off-grid = legs.map(leg => (if leg >= 180deg { leg - 360deg } else { leg }) + 0.00001deg)
 
   for order in permutations(off-grid) {
-    assert.eq(drawing-angles-for-legs(order), short-gaps, message: repr(order))
+    assert.eq(short-gaps-for-legs(order), short-gaps, message: repr(order))
   }
 }
 

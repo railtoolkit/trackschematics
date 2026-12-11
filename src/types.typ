@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz, init, track-points-in-frame
 #import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, point-eq, pos-on-track
-#import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-ports
+#import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-legs
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
 // Important so user can change default styles
@@ -112,7 +112,7 @@
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     cetz.draw.set-ctx(ctx => {
-      // If coordinate is an anchor referencencing a turnout add the track to the ports of the turnout
+      // Add the legs of the track to the turnouts that were placed before it
       ctx = link-track-to-turnouts(ctx, pts)
 
       // All tracks are kept by id, with the frame they were drawn in. Unnamed tracks
@@ -165,23 +165,23 @@
       })
     }
 
-    let ports = ()
+    let legs = ()
 
     // Loop over all tracks to check if turnout is on existing track
     for track in ctx.trackschematics.tracks.values() {
-      ports += track-ports(center, track-points-in-frame(track, ctx.transform))
+      legs += track-legs(center, track-points-in-frame(track, ctx.transform))
     }
 
-    // Save turnout so that it can be drawn when ports are filled
+    // Save turnout so that it can be drawn when its legs are known
     cetz.draw.set-ctx(ctx => {
       ctx.trackschematics.turnouts.push(
         (
           center: center,
           styles: styles,
-          ports: ports,
-          checked: 0,
+          legs: legs,
+          legs-checked: 0,
           strict: strict,
-          raw: center-raw,
+          center-raw: center-raw,
           name: name,
           draw: type-def.draw,
           size: type-def.size,

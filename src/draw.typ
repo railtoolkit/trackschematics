@@ -231,17 +231,18 @@
 /// Draws a turnout.
 ///
 /// Connecting tracks are automatically detected and a turnout is drawn as soon as the turnout is connected on all three sides.
-/// The legs of a turnout are the tracks that end at, start at or run through it.
-/// They can be drawn before or after the turnout, in any order.
+/// The tracks at the turnout give its legs. A leg is the part of a track that leads away from the turnout:
+/// a track that ends or starts at the turnout gives one leg, a track that runs through or bends at it gives two.
+/// The tracks can be drawn before or after the turnout, in any order.
 /// Two tracks on top of each other count twice.
 /// The symbol is automatically placed in the correct orientation.
 ///
 /// Turnouts are only drawn if the legs match one of these angle patterns:
 ///
-/// - straight + 45° diverging branch
-/// - two 45° diverging branches
-/// - straight + a 45° diverging branch on each side (three way)
-/// - two straight tracks crossing at 45° (slip)
+/// - simple turnout: straight + 45° diverging branch
+/// - symmetric turnout: two 45° diverging branches
+/// - three-way turnout: straight + a 45° diverging branch on each side
+/// - slip: two straight tracks crossing at 45°
 ///
 /// ```examplec
 /// >>> cetz.canvas({
