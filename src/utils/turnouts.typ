@@ -2,8 +2,8 @@
 #import "/src/utils/track.typ": point-eq, point-is-on-line
 #import "/src/utils/error.typ": element-to-string
 
-// The terms of this file (center, leg, gap and short gap) are defined in the manual, in
-// the section "Turnout symbol".
+// The terms of this file (center, leg, gap and short gap) are defined in the
+// implementation manual, in the chapter "Turnout symbol".
 
 // Angles are compared exactly below. Round them first, so that floating point
 // noise in the coordinates of the tracks does not make a turnout disappear.
@@ -85,9 +85,9 @@
   false
 }
 
-// The turnouts that are drawn: the four cases of the manual. `gaps` are the angles
-// between each leg and the next one, going around, in any rotation or mirrored. The
-// short gaps of a turnout are its smallest gaps.
+// The turnouts that are drawn: the four cases of the implementation manual. `gaps` are
+// the angles between each leg and the next one, going around, in any rotation or
+// mirrored. The short gaps of a turnout are its smallest gaps.
 #let turnout-patterns = (
   // Slip
   (gaps: (45deg, 135deg, 45deg, 135deg)),

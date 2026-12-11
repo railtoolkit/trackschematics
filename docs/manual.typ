@@ -2,43 +2,9 @@
 #import "@preview/cetz:0.5.2"
 
 #import "/src/lib.typ" as railtoolkit-trackschematic
+#import "common.typ": package, setup, example
 
-#let package = toml("/typst.toml").package
-
-#set document(
-  title: [RailToolKit track schematics],
-  author: package.authors,
-  description: package.description,
-  keywords: package.keywords,
-)
-
-// The footer has the name and version of the package and the page number, except on the title page
-#set page(footer: context {
-  if counter(page).get().first() > 1 {
-    set text(size: 0.85em, fill: luma(100))
-    grid(
-      columns: (1fr, auto),
-      [#package.name #package.version], counter(page).display(),
-    )
-  }
-})
-
-// Chapters and sections are numbered, deeper headings such as the parameters of an element are not
-#set heading(numbering: (..numbers) => if numbers.pos().len() <= 2 { numbering("1.1", ..numbers) })
-
-// Every chapter starts on a new page. The title of the table of contents is not a chapter.
-#show heading.where(level: 1, outlined: true): it => {
-  pagebreak(weak: true)
-  it
-}
-
-// Terms of definition lists get a light box like the types of the elements. They are not
-// bold, so they do not look like the headings.
-#set terms(spacing: 0.75em)
-#show terms.item: it => par(hanging-indent: 1.2em)[
-  #box(fill: luma(235), inset: (x: 3pt), outset: (y: 3pt), radius: 2pt, it.term)
-  #it.description
-]
+#show: setup.with(title: [RailToolKit track schematics])
 
 #let docs = tidy.parse-module(
   read("/src/draw.typ"),
@@ -49,23 +15,6 @@
     rts: railtoolkit-trackschematic,
   ),
 )
-
-#let wrap-code(code) = {
-  let c = (">>> cetz.canvas({ import rts.draw: *; import cetz.draw: *\n", code, "\n>>> })")
-  c.fold(raw(""), (acc, code) => if type(code) == str { raw(acc.text + code) } else { raw(acc.text + code.text) })
-}
-
-// An example does not break across pages
-#let example(code) = block(breakable: false, tidy.show-example.show-example(
-  wrap-code(code),
-  scope: (
-    cetz: cetz,
-    rts: railtoolkit-trackschematic,
-  ),
-  mode: "code",
-  code-block: block.with(radius: 3pt, stroke: .5pt + luma(200)),
-  preview-block: block.with(radius: 3pt, fill: rgb("#e4e5ea")),
-))
 
 #let t(type) = {
   tidy.styles.default.show-type(type, style-args: (colors: tidy.styles.default.colors))
@@ -252,71 +201,3 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
     show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
   ),
 )
-
-= Customizing symbols
-
-== Turnout symbol
-
-A symbol has to work with what the library finds at a turnout.
-This section defines the terms for it: the center, the legs, the gaps and the short gaps.
-The figures show the tracks only, the turnout and its symbol are left out.
-
-=== Legs
-
-A turnout is placed at a point, its _center_.
-The library looks at the tracks at the center and finds the _legs_ of the turnout.
-
-#example(```typc
-track((), (east: 4), name: "tr-1")
-track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
-// The turnout would be placed at "tr-1.2", the center
->>>
->>>set-style(mark: (start: "|", end: ">", fill: purple), stroke: (dash: "dashed", paint: purple), content: (padding: .1))
->>>
->>>circle("tr-1.2", radius: .15, fill: orange, stroke: none)
->>>content((1.75, .05), [center], anchor: "south-east")
->>>
->>>line((1.8, -.25), (.05, -.25), name: "leg-1")
->>>line((2.2, -.25), (3.95, -.25), name: "leg-2")
->>>line((2, .35), (2.9, 1.25), (3.95, 1.25), name: "leg-3")
->>>content("leg-1", [leg 180°], anchor: "north")
->>>content("leg-2", [leg 0°], anchor: "north")
->>>content((2.3, .85), [leg 45°], anchor: "south-east")
->>>
->>>content((0, 0), [tr-1], anchor: "east")
->>>content((4, 1), [tr-2], anchor: "west")
-```)
-
-/ Center: The point that is given to `turnout`.
-/ Track: A `track` that ends at, starts at or runs through the center.
-/ Leg: The part of a track that leads away from the center in one direction. A track that ends or starts at the center gives one leg, a track that runs through or bends at the center gives two. Two tracks on top of each other give two legs.
-
-The direction of a leg is the direction of its first segment at the center. It is an angle counterclockwise from east, from 0° up to, but not including, 360°: south-east is 315°, not −45°.
-The angle is absolute. It does not depend on the other legs or on how the turnout is used.
-
-=== Gaps
-
-#example(```typc
-track((), (east: 4), name: "tr-1")
-track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
->>>
->>>set-style(mark: (start: "|", end: ">", fill: purple), stroke: (dash: "dashed", paint: purple), content: (padding: .1))
->>>
->>>for (start, stop, label) in ((0deg, 45deg, [45°]), (45deg, 180deg, [135°]), (180deg, 360deg, [180°])) {
->>>  arc((2, 0), start: start + 4deg, stop: stop - 4deg, radius: .9, anchor: "origin")
->>>  content((rel: ((start + stop) / 2, 1.2), to: (2, 0)), label)
->>>}
-```)
-
-/ Gap: The angle between two neighbouring legs, going around the center. There are as many gaps as legs, and together they make 360°. A gap of 180° is a side of the center without a leg.
-/ Short gap: A smallest gap of the turnout. A turnout has one or two of them. Here it is the gap of 45°.
-
-Going around the center, the gaps of a turnout have to be one of these four sequences:
-
-- 45°, 135°, 180°: a simple turnout
-- 90°, 135°, 135°: a symmetric turnout
-- 45°, 45°, 135°, 135°: a three-way turnout
-- 45°, 135°, 45°, 135°: a slip
-
-It does not matter where the sequence starts or in which direction it is read, so a turnout can be rotated and mirrored: the angles of the legs change, the gaps do not.
-Two legs in the same direction make a gap of 0°, which no turnout has. Any other legs make no turnout either.

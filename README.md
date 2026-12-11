@@ -27,7 +27,7 @@ Typst package for drawing track schematics based on [CeTZ](https://cetz-package.
 })
 ```
 
-See [manual][manual-url] for further documentation.
+See the user [manual][manual-url] for documentation, or the [implementation manual][implementation-url] if you want to contribute or use custom symbols.
 
 ## Testing
 
@@ -48,3 +48,4 @@ This package is distributed under the ISC License.
 
 [manual-img]: https://img.shields.io/badge/manual-.pdf-purple
 [manual-url]: docs/manual.pdf
+[implementation-url]: docs/implementation.pdf

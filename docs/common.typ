@@ -1,0 +1,66 @@
+#import "@preview/tidy:0.4.3"
+#import "@preview/cetz:0.5.2"
+
+#import "/src/lib.typ" as railtoolkit-trackschematic
+
+// What the manual and the implementation manual have in common
+
+#let package = toml("/typst.toml").package
+
+// The settings of a document: its metadata, the footer, the numbering of the headings
+// and the look of the headings and of the terms. Use it as `#show: setup.with(title: [...])`.
+#let setup(title: none, body) = {
+  set document(
+    title: title,
+    author: package.authors,
+    description: package.description,
+    keywords: package.keywords,
+  )
+
+  // The footer has the name and version of the package and the page number, except on the title page
+  set page(footer: context {
+    if counter(page).get().first() > 1 {
+      set text(size: 0.85em, fill: luma(100))
+      grid(
+        columns: (1fr, auto),
+        [#package.name #package.version], counter(page).display(),
+      )
+    }
+  })
+
+  // Chapters and sections are numbered, deeper headings such as the parameters of an element are not
+  set heading(numbering: (..numbers) => if numbers.pos().len() <= 2 { numbering("1.1", ..numbers) })
+
+  // Every chapter starts on a new page. The title of the table of contents is not a chapter.
+  show heading.where(level: 1, outlined: true): it => {
+    pagebreak(weak: true)
+    it
+  }
+
+  // Terms of definition lists get a light box like the types of the elements. They are not
+  // bold, so they do not look like the headings.
+  set terms(spacing: 0.75em)
+  show terms.item: it => par(hanging-indent: 1.2em)[
+    #box(fill: luma(235), inset: (x: 3pt), outset: (y: 3pt), radius: 2pt, it.term)
+    #it.description
+  ]
+
+  body
+}
+
+#let wrap-code(code) = {
+  let c = (">>> cetz.canvas({ import rts.draw: *; import cetz.draw: *\n", code, "\n>>> })")
+  c.fold(raw(""), (acc, code) => if type(code) == str { raw(acc.text + code) } else { raw(acc.text + code.text) })
+}
+
+// An example does not break across pages
+#let example(code) = block(breakable: false, tidy.show-example.show-example(
+  wrap-code(code),
+  scope: (
+    cetz: cetz,
+    rts: railtoolkit-trackschematic,
+  ),
+  mode: "code",
+  code-block: block.with(radius: 3pt, stroke: .5pt + luma(200)),
+  preview-block: block.with(radius: 3pt, fill: rgb("#e4e5ea")),
+))
