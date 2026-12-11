@@ -48,6 +48,9 @@
   }
 }
 
+// A list of angles as text, like "0°, 45°, 180°"
+#let degrees(list) = list.map(a => str(calc.round(a.deg(), digits: 1)) + "°").join(", ")
+
 #let element-to-string(element-type, pos, name) = {
   "\nERROR: " + element-type + " at " + to-str(pos) + " "
   if name != none {

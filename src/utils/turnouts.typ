@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz
 #import "/src/utils/track.typ": point-eq, point-is-on-line
-#import "/src/utils/error.typ": element-to-string
+#import "/src/utils/error.typ": degrees, element-to-string
 
 // The terms of this file (center, leg, gap and short gap) are defined in the
 // implementation manual, in the chapter "Turnout symbol".
@@ -190,9 +190,6 @@
 
   false
 }
-
-// A list of angles as text, like "0°, 45°, 180°"
-#let degrees(list) = list.map(a => str(calc.round(a.deg(), digits: 1)) + "°").join(", ")
 
 // What to tell the user about a turnout whose legs fit no pattern
 #let no-pattern-message(leg-angles) = {
