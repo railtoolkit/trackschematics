@@ -200,17 +200,44 @@
   )
 }
 
-// The roles of the two legs of every short gap (pairs of angles, see
-// short-gaps-for-legs): `(preferred:, alternative:)` as angles. The alternative leg is
-// the one that does not run straight through the center. If both do or neither does, it
-// is the leg that was drawn later, of two legs of one track the one towards the end of
-// the track. `legs` are dictionaries with `angle` and `through`, in the order in which
-// they were drawn.
-#let roles-of-short-gaps(legs, short-gaps) = short-gaps.map(((a1, a2)) => {
-  let (first, second) = (a1, a2).map(a => legs.position(leg => leg.angle == a))
-  let (through1, through2) = (legs.at(first).through, legs.at(second).through)
+// Whether `preferred`, as given to turnout, is auto, the name of a track or a non-empty
+// list of names
+#let is-preferred-tracks(preferred) = (
+  preferred == auto
+    or type(preferred) == str
+    or (type(preferred) == array and preferred.len() > 0 and preferred.all(name => type(name) == str))
+)
 
-  let alternative = if through1 != through2 {
+// The angles of the legs of the short gap `gap` (a pair of angles, see
+// short-gaps-for-legs) that belong to the preferred tracks, given by name. `legs` are
+// dictionaries with `angle` and `track`.
+#let preferred-legs(legs, gap, preferred) = {
+  if preferred == auto {
+    return ()
+  }
+
+  gap.filter(angle => legs.find(leg => leg.angle == angle).track in preferred)
+}
+
+// The roles of the two legs of every short gap (pairs of angles, see
+// short-gaps-for-legs): `(preferred:, alternative:)` as angles. The first rule that
+// decides gives the preferred leg:
+//
+// 1. the leg of the tracks named in `preferred`, if the short gap has exactly one,
+// 2. the through leg, if the other leg is not one,
+// 3. the leg that was drawn first, of two legs of one track the one towards its start.
+//
+// `legs` are dictionaries with `angle`, `track` and `through`, in the order in which
+// they were drawn.
+#let roles-of-short-gaps(legs, short-gaps, preferred: auto) = short-gaps.map(gap => {
+  let (a1, a2) = gap
+  let (first, second) = gap.map(a => legs.position(leg => leg.angle == a))
+  let (through1, through2) = (legs.at(first).through, legs.at(second).through)
+  let named = preferred-legs(legs, gap, preferred)
+
+  let alternative = if named.len() == 1 {
+    if named.first() == a1 { a2 } else { a1 }
+  } else if through1 != through2 {
     if through1 { a2 } else { a1 }
   } else if first > second {
     a1
@@ -246,15 +273,16 @@
     // their angle as (angle:, track:, through:, role:), and every short gap as (legs:,
     // preferred:, alternative:), with its two legs, the one that comes first
     // counterclockwise first. track is the name of the track or none, through says
-    // whether a leg lies opposite, and role is "preferred", "alternative", or none for
-    // a leg in no short gap.
+    // whether a leg lies opposite, and role is "alternative" for the alternative leg of
+    // a short gap, "preferred" for any other leg of a short gap, and none for a leg in
+    // no short gap.
     if short-gaps != none {
       let legs = t.legs.map(((angle, id)) => (angle: normalize-angle(angle), track: track-name(id)))
       let directions = legs.map(leg => leg.angle)
       legs = legs.map(leg => (..leg, through: normalize-angle(leg.angle + 180deg) in directions))
 
       // The roles need the legs in the order in which they were drawn
-      let roles = roles-of-short-gaps(legs, short-gaps)
+      let roles = roles-of-short-gaps(legs, short-gaps, preferred: t.at("preferred", default: auto))
       let role(angle) = if roles.any(gap => gap.alternative == angle) {
         "alternative"
       } else if roles.any(gap => gap.preferred == angle) {

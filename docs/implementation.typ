@@ -34,7 +34,7 @@
 
 A turnout symbol must be compatible with the track geometry detected by the library. This chapter introduces the terminology used to describe it: the center, the legs, the gaps, the short gaps, and the roles.
 
-The figures show only the track geometry; the turnouts and their symbols are omitted.
+The figures show only the track geometry; the symbols of the turnouts are omitted.
 
 == Legs
 
@@ -58,8 +58,8 @@ track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
 >>>content("leg-2", [leg 0°], anchor: "north")
 >>>content((2.3, .85), [leg 45°], anchor: "south-east")
 >>>
->>>content((0, 0), [tr-1], anchor: "east")
->>>content((4, 1), [tr-2], anchor: "west")
+>>>content((0, 0), text(size: 6pt)[tr-1], anchor: "east")
+>>>content((4, 1), text(size: 6pt)[tr-2], anchor: "west")
 ```)
 
 / Center: The point passed to turnout.
@@ -76,6 +76,8 @@ Leg directions are absolute: they do not depend on the other legs or on how the 
 
 The legs are ordered counterclockwise around the center by their angles, regardless of the order in which the tracks were drawn.
 
+/ Through leg: A leg with another leg opposite it, 180° away. The two legs make a straight line through the center, also when they belong to two tracks. Any other leg is a _diverging leg_.
+
 == Gaps
 
 #example(```typc
@@ -88,6 +90,9 @@ track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
 >>>  arc((2, 0), start: start + 4deg, stop: stop - 4deg, radius: .9, anchor: "origin")
 >>>  content((rel: ((start + stop) / 2, 1.2), to: (2, 0)), label)
 >>>}
+>>>
+>>>content((0, 0), text(size: 6pt)[tr-1], anchor: "east")
+>>>content((4, 1), text(size: 6pt)[tr-2], anchor: "west")
 ```)
 
 / Gap: The angle between two consecutive legs when going around the center. A turnout has as many gaps as legs, and the sum of all gaps is always 360°. A gap of 180° represents a side of the center with no leg.
@@ -113,18 +118,30 @@ The two legs bounding a short gap have different roles. Legs outside the short g
 
 / Alternative leg: The other leg bounding the same short gap.
 
-Each short gap has exactly one alternative leg. Symbols that distinguish between the two legs can therefore rely on this property.
+Each short gap has exactly one preferred leg and one alternative leg. A leg that bounds two short gaps has the role alternative if it is the alternative leg of either. Symbols can use these roles to distinguish between the legs.
 
-The role of a leg is determined first by the track geometry and, where the geometry is inconclusive, by the order in which the tracks were drawn:
-- If only one of the two legs bounding a short gap has an opposite leg (180° away), the other leg is the alternative leg. In other words, it is the leg that does not continue straight through the center.
-- If both legs have an opposite leg, or neither does, the leg belonging to the track drawn later is the alternative leg. If both legs belong to the same track, the leg pointing towards the end of the track is the alternative leg.
-The figures illustrate the roles for all four turnout types. Preferred legs are shown in blue, alternative legs in green, and legs without a role remain black. Dashed arcs indicate the short gaps.
+The roles are determined by applying the following rules in order. The first rule that determines the roles takes precedence:
 
-#block(sticky: true)[/ Simple turnout: Has one short gap. The leg that does not continue straight through the center is the alternative leg.]
+- If exactly one of the two legs belongs to a track named in the `preferred` parameter of `turnout`, that leg is the preferred leg. `preferred` accepts either a track name or a list of track names. Names that do not match any track have no effect.
+- If exactly one of the two legs is a through leg, the other leg is the alternative leg.
+- If both legs are through legs, or neither is, the leg belonging to the track drawn later is the alternative leg. If both legs belong to the same track, the leg pointing towards the end of the track is the alternative leg.
+
+If neither or both legs belong to tracks named in `preferred`, the next rule determines their roles.
+
+The order of these rules is part of the specification and can be relied upon by symbol implementations. Track geometry takes precedence over drawing order: a through leg is preferred over a diverging leg, even if the diverging leg belongs to the track drawn first. Only the `preferred` parameter takes precedence over geometry.
+
+The figures illustrate the roles for all four turnout types, with two examples also showing the effect of `preferred`. Preferred legs are shown in blue, alternative legs in green, and legs without a role remain black. Dashed arcs indicate the short gaps.
+
+#block(sticky: true)[/ Simple turnout: Has one short gap. One of its legs is a through leg, so the diverging leg is the alternative leg.]
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
-track("tr-1.2", (north-east: 1), (east: 1))
+track(
+  "tr-1.2", (north-east: 1), (east: 1),
+  name: "tr-2",
+)
+>>>set-style(turnout: (fill: white, stroke: none))
+turnout("tr-1.2")
 >>>
 >>>for (a, role, pos, anchor) in ((0deg, "preferred", (3.45, -.1), "north"), (45deg, "alternative", (3.5, 1.1), "south")) {
 >>>  let c = if role == "preferred" { blue } else { green }
@@ -132,15 +149,24 @@ track("tr-1.2", (north-east: 1), (east: 1))
 >>>  content(pos, text(fill: c, role), anchor: anchor, padding: .05)
 >>>}
 >>>arc((2, 0), start: 6deg, stop: 39deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>content((4, 0), text(size: 6pt)[tr-1], anchor: "west", padding: .1)
+>>>content((4, 1), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Symmetric turnout: Has one short gap. Neither leg continues straight through the center, so the leg belonging to the track drawn later is the alternative leg.]
+#block(sticky: true)[/ Symmetric turnout: Has one short gap. Both legs are diverging legs, so the leg belonging to the track drawn later is the alternative leg.]
 
 #example(```typc
-track((), (east: 2), name: "tr-1")
-track("tr-1.end", (north-east: 1), (east: 1))
-track("tr-1.end", (south-east: 1), (east: 1))
+track(
+  (), (east: 2), (north-east: 1), (east: 1),
+  name: "tr-1",
+)
+track(
+  "tr-1.2", (south-east: 1), (east: 1),
+  name: "tr-2",
+)
+>>>set-style(turnout: (fill: white, stroke: none))
+turnout("tr-1.2")
 >>>
 >>>for (a, role, pos, anchor) in ((45deg, "preferred", (3.5, 1.1), "south"), (315deg, "alternative", (3.5, -1.1), "north")) {
 >>>  let c = if role == "preferred" { blue } else { green }
@@ -148,15 +174,50 @@ track("tr-1.end", (south-east: 1), (east: 1))
 >>>  content(pos, text(fill: c, role), anchor: anchor, padding: .05)
 >>>}
 >>>arc((2, 0), start: -39deg, stop: 39deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>content((4, 1), text(size: 6pt)[tr-1], anchor: "west", padding: .1)
+>>>content((4, -1), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Three-way turnout: Has two short gaps that share the same preferred leg.]
+#block(sticky: true)[/ Symmetric turnout with `preferred: "tr-2"`: By default, the leg belonging to the track drawn later (`tr-2`) is the alternative leg. The `preferred` parameter overrides this rule and makes the leg of `tr-2` the preferred leg.]
+
+#example(```typc
+track(
+  (), (east: 2), (north-east: 1), (east: 1),
+  name: "tr-1",
+)
+track(
+  "tr-1.2", (south-east: 1), (east: 1),
+  name: "tr-2",
+)
+>>>set-style(turnout: (fill: white, stroke: none))
+turnout("tr-1.2", preferred: "tr-2")
+>>>
+>>>for (a, role, pos, anchor) in ((45deg, "alternative", (3.5, 1.1), "south"), (315deg, "preferred", (3.5, -1.1), "north")) {
+>>>  let c = if role == "preferred" { blue } else { green }
+>>>  line((2, 0), (rel: (a, .9)), stroke: 3pt + c)
+>>>  content(pos, text(fill: c, role), anchor: anchor, padding: .05)
+>>>}
+>>>arc((2, 0), start: -39deg, stop: 39deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>content((4, 1), text(size: 6pt)[tr-1], anchor: "west", padding: .1)
+>>>content((4, -1), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
+>>>circle((2, 0), radius: .15, fill: orange, stroke: none)
+```)
+
+#block(sticky: true)[/ Three-way turnout: Has two short gaps that share one leg. This leg is a through leg, so it is the preferred leg of both short gaps.]
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
-track("tr-1.2", (north-east: 1), (east: 1))
-track("tr-1.2", (south-east: 1), (east: 1))
+track(
+  "tr-1.2", (north-east: 1), (east: 1),
+  name: "tr-2",
+)
+track(
+  "tr-1.2", (south-east: 1), (east: 1),
+  name: "tr-3",
+)
+>>>set-style(turnout: (fill: white, stroke: none))
+turnout("tr-1.2")
 >>>
 >>>for (a, role, pos, anchor) in ((0deg, "preferred", (3.45, -.1), "north"), (45deg, "alternative", (3.5, 1.1), "south"), (315deg, "alternative", (3.5, -1.1), "north")) {
 >>>  let c = if role == "preferred" { blue } else { green }
@@ -165,14 +226,51 @@ track("tr-1.2", (south-east: 1), (east: 1))
 >>>}
 >>>arc((2, 0), start: 6deg, stop: 39deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
 >>>arc((2, 0), start: -39deg, stop: -6deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>content((4, 0), text(size: 6pt)[tr-1], anchor: "west", padding: .1)
+>>>content((4, 1), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
+>>>content((4, -1), text(size: 6pt)[tr-3], anchor: "west", padding: .1)
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Slip: Has two short gaps, and every leg has an opposite leg. Therefore, the leg belonging to the track drawn later (tr-2) is the alternative leg in each short gap.]
+#block(sticky: true)[/ Three-way turnout with `preferred: "tr-3"`: The leg of `tr-3` is the preferred leg of its short gap, so the through leg is the alternative leg there. In the other short gap, the through leg is still preferred over the diverging leg, but its role is alternative. The legs are thus ranked: the leg of `tr-3`, the through leg, the leg of `tr-2`.]
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
-track((0, -1), (east: 1), (north-east: 2), (east: 1), name: "tr-2")
+track(
+  "tr-1.2", (north-east: 1), (east: 1),
+  name: "tr-2",
+)
+track(
+  "tr-1.2", (south-east: 1), (east: 1),
+  name: "tr-3",
+)
+>>>set-style(turnout: (fill: white, stroke: none))
+turnout("tr-1.2", preferred: "tr-3")
+>>>
+>>>for (a, role, pos, anchor) in ((0deg, "alternative", (3.1, .1), "south-west"), (45deg, "alternative", (3.5, 1.1), "south"), (315deg, "preferred", (3.5, -1.1), "north")) {
+>>>  let c = if role == "preferred" { blue } else { green }
+>>>  line((2, 0), (rel: (a, .9)), stroke: 3pt + c)
+>>>  content(pos, text(fill: c, role), anchor: anchor, padding: .05)
+>>>}
+>>>arc((2, 0), start: 6deg, stop: 39deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>arc((2, 0), start: -39deg, stop: -6deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>content((4, 0), text(size: 6pt)[tr-1], anchor: "west", padding: .1)
+>>>content((4, 1), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
+>>>content((4, -1), text(size: 6pt)[tr-3], anchor: "west", padding: .1)
+>>>circle((2, 0), radius: .15, fill: orange, stroke: none)
+```)
+
+#block(sticky: true)[/ Slip: Has two short gaps, and every leg belongs to a track that runs straight through the center. In both gaps, the leg of the track drawn later (`tr-2`) is the alternative leg.]
+
+#example(```typc
+track((), (east: 4), name: "tr-1")
+track(
+  (0, -1), (east: 1),
+  (north-east: 2), (east: 1),
+  name: "tr-2",
+)
+>>>set-style(turnout: (fill: white, stroke: none))
+turnout("tr-1.2")
 >>>
 >>>for (a, role, pos, anchor) in ((180deg, "preferred", (.6, .1), "south"), (0deg, "preferred", (3.45, -.1), "north"), (45deg, "alternative", (2.6, 1.05), "east"), (225deg, "alternative", (1.5, -.85), "west")) {
 >>>  let c = if role == "preferred" { blue } else { green }
@@ -181,5 +279,34 @@ track((0, -1), (east: 1), (north-east: 2), (east: 1), name: "tr-2")
 >>>}
 >>>arc((2, 0), start: 6deg, stop: 39deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
 >>>arc((2, 0), start: 186deg, stop: 219deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>content((4, 0), text(size: 6pt)[tr-1], anchor: "west", padding: .1)
+>>>content((4, 1), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
+>>>circle((2, 0), radius: .15, fill: orange, stroke: none)
+```)
+
+#block(sticky: true)[/ Slip with bending tracks: Both tracks bend at the center, so each leg has an opposite leg on the other track. All legs still count as through legs. Therefore, the leg belonging to the track drawn later (`tr-2`) is the alternative leg in each short gap.]
+
+#example(```typc
+track(
+  (), (east: 2), (north-east: 1), (east: 1),
+  name: "tr-1",
+)
+track(
+  (0, -1), (east: 1),
+  (north-east: 1), (east: 2),
+  name: "tr-2",
+)
+>>>set-style(turnout: (fill: white, stroke: none))
+turnout("tr-1.2")
+>>>
+>>>for (a, role, pos, anchor) in ((180deg, "preferred", (.6, .1), "south"), (0deg, "alternative", (3.45, -.1), "north"), (45deg, "preferred", (2.6, 1.05), "east"), (225deg, "alternative", (1.5, -.85), "west")) {
+>>>  let c = if role == "preferred" { blue } else { green }
+>>>  line((2, 0), (rel: (a, .9)), stroke: 3pt + c)
+>>>  content(pos, text(fill: c, role), anchor: anchor, padding: .05)
+>>>}
+>>>arc((2, 0), start: 6deg, stop: 39deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>arc((2, 0), start: 186deg, stop: 219deg, radius: .7, anchor: "origin", stroke: (paint: purple, thickness: 1.5pt, dash: "dashed"))
+>>>content((4, 1), text(size: 6pt)[tr-1], anchor: "west", padding: .1)
+>>>content((4, 0), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)

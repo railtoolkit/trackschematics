@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz, init, resolve-rounded, track-points-in-frame
 #import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id
-#import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-legs
+#import "/src/utils/turnouts.typ": draw-finished-turnouts, is-preferred-tracks, link-track-to-turnouts, track-legs
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
 // Important so user can change default styles
@@ -132,10 +132,16 @@
   })
 }
 
-#let turnout-type(type-def, point, name: none, strict: true, ..args) = {
+#let turnout-type(type-def, point, name: none, strict: true, preferred: auto, ..args) = {
   base-type(type-def)
 
   assert("draw" in type-def.keys())
+  assert(
+    is-preferred-tracks(preferred),
+    message: element-to-string("turnout", point, name)
+      + "The parameter preferred has to be auto, the name of a track or a list of names, got "
+      + repr(preferred),
+  )
 
   cetz.draw.get-ctx(ctx => {
     let center-raw = point
@@ -178,6 +184,9 @@
           center-raw: center-raw,
           name: name,
           draw: type-def.draw,
+          // Only a turnout that has preferred tracks keeps them: a field in every turnout
+          // makes a plan with many turnouts compile slower
+          ..if preferred != auto { (preferred: if type(preferred) == str { (preferred,) } else { preferred }) },
         ),
       )
 

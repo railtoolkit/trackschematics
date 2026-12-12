@@ -331,6 +331,15 @@
   /// missing leg. With `false` such a turnout is left out without a message.
   /// -> bool
   strict: true,
+
+  /// The track or tracks whose legs are preferred, specified by name.
+  /// Each pair of legs bounding a short gap has one preferred leg and one alternative leg. Symbols can use these roles to distinguish between the two legs.
+  /// If exactly one leg belongs to a track named in `preferred`, that leg is preferred.
+  /// Otherwise, the leg that continues straight through the turnout is preferred. If both or neither do, the leg belonging to the track drawn first is preferred.
+  /// If `preferred` is omitted, these rules determine the preferred leg of each pair.
+  /// See "Turnout symbol" in the implementation manual for the terminology.
+  /// -> auto | str | array
+  preferred: auto,
 ) = {
   assert(
     type(size) in (int, float) and size > 0,
@@ -349,7 +358,7 @@
     },
   )
 
-  turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict)
+  turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict, preferred: preferred)
 }
 
 
