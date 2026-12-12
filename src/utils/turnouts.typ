@@ -192,6 +192,27 @@
   )
 }
 
+// The roles of the two legs of every short gap (pairs of angles, see
+// short-gaps-for-legs): `(preferred:, alternative:)` as angles. The alternative leg is
+// the one that does not run straight through the center. If both do or neither does, it
+// is the leg that was drawn later, of two legs of one track the one towards the end of
+// the track. `legs` are dictionaries with `angle` and `through`, in the order in which
+// they were drawn.
+#let roles-of-short-gaps(legs, short-gaps) = short-gaps.map(((a1, a2)) => {
+  let (first, second) = (a1, a2).map(a => legs.position(leg => leg.angle == a))
+  let (through1, through2) = (legs.at(first).through, legs.at(second).through)
+
+  let alternative = if through1 != through2 {
+    if through1 { a2 } else { a1 }
+  } else if first > second {
+    a1
+  } else {
+    a2
+  }
+
+  (preferred: if alternative == a1 { a2 } else { a1 }, alternative: alternative)
+})
+
 #let draw-finished-turnouts(ctx) = {
   for (index, t) in ctx.trackschematics.turnouts.enumerate() {
     // Fewer legs than three is not a turnout (yet)
@@ -214,19 +235,38 @@
     }
 
     // What the draw function gets, with the center as the origin: the legs ordered by
-    // their angle as (angle:, track:, through:), with the name of the track or none and
-    // whether a leg lies opposite, and every short gap as the pair of its two legs, the
-    // one that comes first counterclockwise first.
+    // their angle as (angle:, track:, through:, role:), and every short gap as (legs:,
+    // preferred:, alternative:), with its two legs, the one that comes first
+    // counterclockwise first. track is the name of the track or none, through says
+    // whether a leg lies opposite, and role is "preferred", "alternative", or none for
+    // a leg in no short gap.
     if short-gaps != none {
       let legs = t.legs.map(((angle, id)) => (angle: normalize-angle(angle), track: track-name(id)))
       let directions = legs.map(leg => leg.angle)
       legs = legs.map(leg => (..leg, through: normalize-angle(leg.angle + 180deg) in directions))
-      legs = legs.sorted(key: leg => leg.angle)
+
+      // The roles need the legs in the order in which they were drawn
+      let roles = roles-of-short-gaps(legs, short-gaps)
+      let role(angle) = if roles.any(gap => gap.alternative == angle) {
+        "alternative"
+      } else if roles.any(gap => gap.preferred == angle) {
+        "preferred"
+      }
+
+      legs = legs.map(leg => (..leg, role: role(leg.angle))).sorted(key: leg => leg.angle)
+      let leg-at(angle) = legs.find(leg => leg.angle == angle)
 
       cetz.draw.scope({
         cetz.draw.set-origin(t.center)
         (t.draw)(
-          (legs: legs, short-gaps: short-gaps.map(pair => pair.map(angle => legs.find(leg => leg.angle == angle)))),
+          (
+            legs: legs,
+            short-gaps: short-gaps.zip(roles).map(((pair, gap)) => (
+              legs: pair.map(leg-at),
+              preferred: leg-at(gap.preferred),
+              alternative: leg-at(gap.alternative),
+            )),
+          ),
           ..t.styles,
         )
       })

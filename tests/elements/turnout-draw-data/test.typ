@@ -8,13 +8,15 @@
 // pattern turned by every multiple of 45° and mirrored, with the turnout drawn before or
 // after its tracks and the tracks in either order. It is called once with all legs. A
 // turnout drawn before its tracks may be called before that with some of the legs, and a
-// leg is through if a leg of that call lies opposite it. The center is not the origin of
-// the canvas, so that the origin of the draw function shows.
+// leg is through if a leg of that call lies opposite it. In every call a short gap has its
+// two legs as preferred and alternative, and a leg has the role it has in a short gap, or
+// none if it is in no short gap. Which leg gets which role is tested in turnout-roles. The
+// center is not the origin of the canvas, so that the origin of the draw function shows.
 
 #let center = (3, 2)
 
 #let legs-of(turnout) = turnout.legs
-#let pairs-of(turnout) = turnout.short-gaps
+#let pairs-of(turnout) = turnout.short-gaps.map(gap => gap.legs)
 
 #let directions = (
   "0": "east",
@@ -71,6 +73,21 @@
               let legs = legs-of(turnout).map(leg-data)
               let angles = legs.map(leg => leg.angle)
               let expected(angle) = (angle: angle, track: track-of(angle), through: wrap(angle + 180) in angles)
+
+              for gap in turnout.short-gaps {
+                let (preferred, alternative) = (gap.preferred.angle, gap.alternative.angle)
+                assert.eq((preferred, alternative).sorted(), gap.legs.map(leg => leg.angle).sorted(), message: context-message)
+                assert(preferred != alternative, message: context-message)
+                assert(gap.legs.all(leg => leg in turnout.legs), message: context-message)
+                assert(gap.preferred.role == "preferred" and gap.alternative.role == "alternative", message: context-message)
+              }
+
+              for leg in turnout.legs {
+                let alternative = turnout.short-gaps.any(gap => gap.alternative.angle == leg.angle)
+                let preferred = turnout.short-gaps.any(gap => gap.preferred.angle == leg.angle)
+                let role = if alternative { "alternative" } else if preferred { "preferred" }
+                assert.eq(leg.role, role, message: context-message)
+              }
 
               if legs.len() == want.legs.len() {
                 assert.eq(angles, want.legs, message: context-message)
