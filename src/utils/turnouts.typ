@@ -76,9 +76,9 @@
   false
 }
 
-// The turnouts that are drawn: the four cases of the implementation manual. `gaps` are
-// the angles between each leg and the next one, going around, in any rotation or
-// mirrored. The short gaps of a turnout are its smallest gaps.
+// The turnouts that are drawn: the four sequences of gaps of the implementation manual.
+// `gaps` are the angles between each leg and the next one, going around. A turnout
+// matches in any rotation, and mirrored.
 #let turnout-patterns = (
   // Slip
   (gaps: (45deg, 135deg, 45deg, 135deg)),
