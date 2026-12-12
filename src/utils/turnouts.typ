@@ -214,11 +214,13 @@
     }
 
     // What the draw function gets, with the center as the origin: the legs ordered by
-    // their angle as (angle:, track:), with the name of the track or none, and every
-    // short gap as the pair of its two legs, the one that comes first counterclockwise
-    // first.
+    // their angle as (angle:, track:, through:), with the name of the track or none and
+    // whether a leg lies opposite, and every short gap as the pair of its two legs, the
+    // one that comes first counterclockwise first.
     if short-gaps != none {
       let legs = t.legs.map(((angle, id)) => (angle: normalize-angle(angle), track: track-name(id)))
+      let directions = legs.map(leg => leg.angle)
+      legs = legs.map(leg => (..leg, through: normalize-angle(leg.angle + 180deg) in directions))
       legs = legs.sorted(key: leg => leg.angle)
 
       cetz.draw.scope({

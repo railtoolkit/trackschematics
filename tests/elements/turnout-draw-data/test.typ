@@ -7,8 +7,9 @@
 // What the draw function of a turnout is given (see draw-finished-turnouts), for every
 // pattern turned by every multiple of 45° and mirrored, with the turnout drawn before or
 // after its tracks and the tracks in either order. It is called once with all legs. A
-// turnout drawn before its tracks may be called before that with some of the legs. The
-// center is not the origin of the canvas, so that the origin of the draw function shows.
+// turnout drawn before its tracks may be called before that with some of the legs, and a
+// leg is through if a leg of that call lies opposite it. The center is not the origin of
+// the canvas, so that the origin of the draw function shows.
 
 #let center = (3, 2)
 
@@ -66,15 +67,17 @@
             name: "turnout",
             default-styles: (fill: auto, stroke: none),
             draw: (turnout, ..styles) => {
-              let legs = legs-of(turnout).map(leg => (wrap(leg.angle.deg()), leg.track))
-              let angles = legs.map(leg => leg.first())
+              let leg-data(leg) = (angle: wrap(leg.angle.deg()), track: leg.track, through: leg.through)
+              let legs = legs-of(turnout).map(leg-data)
+              let angles = legs.map(leg => leg.angle)
+              let expected(angle) = (angle: angle, track: track-of(angle), through: wrap(angle + 180) in angles)
 
               if legs.len() == want.legs.len() {
                 assert.eq(angles, want.legs, message: context-message)
-                assert.eq(legs.map(leg => leg.last()), want.legs.map(track-of), message: context-message)
+                assert.eq(legs, want.legs.map(expected), message: context-message)
                 assert.eq(
-                  pairs-of(turnout).map(pair => pair.map(leg => (wrap(leg.angle.deg()), leg.track))),
-                  want.short-gaps.map(pair => pair.map(angle => (angle, track-of(angle)))),
+                  pairs-of(turnout).map(pair => pair.map(leg-data)),
+                  want.short-gaps.map(pair => pair.map(expected)),
                   message: context-message,
                 )
                 // One mark at the origin for every call with all legs, named by its number
@@ -85,7 +88,7 @@
               } else {
                 // Some of the legs, while tracks are missing
                 assert(angles == angles.sorted() and angles.all(a => a in want.legs), message: context-message)
-                assert(legs.all(leg => leg.last() == track-of(leg.first())), message: context-message)
+                assert.eq(legs, angles.map(expected), message: context-message)
               }
             },
           )
