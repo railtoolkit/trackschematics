@@ -151,15 +151,18 @@
 }
 
 // Tracks that are drawn later can add legs to a turnout, but never take one away. So
-// the legs at `leg-angles` can still fit a pattern if they are some of the legs of the
-// pattern, turned and maybe mirrored, however many of its legs are missing. Two legs
-// at the same angle never can. `patterns` can be given to ask about other patterns.
-#let could-still-match(leg-angles, patterns: turnout-patterns) = {
+// the legs at `leg-angles` can still become every turnout that has all of them,
+// however many legs are missing. Gives the angles of all the legs of each such turnout,
+// that is of a pattern, turned and maybe mirrored. Two legs at the same angle never fit
+// a turnout. `patterns` can be given to ask about other patterns.
+#let completions(leg-angles, patterns: turnout-patterns) = {
   let leg-angles = leg-angles.map(normalize-angle)
 
   if leg-angles.dedup().len() < leg-angles.len() {
-    return false
+    return ()
   }
+
+  let turnouts = ()
 
   for pattern in patterns {
     // The angles of the legs of the pattern, from a first leg at 0°
@@ -172,13 +175,18 @@
         let turned = shape.map(b => normalize-angle(b - a + leg-angles.first()))
 
         if leg-angles.all(leg => leg in turned) {
-          return true
+          turnouts.push(turned)
         }
       }
     }
   }
 
-  false
+  turnouts
+}
+
+// Whether the legs at `leg-angles` can still fit a pattern, see `completions`
+#let could-still-match(leg-angles, patterns: turnout-patterns) = {
+  completions(leg-angles, patterns: patterns).len() > 0
 }
 
 // What to tell the user about a turnout whose legs fit no pattern

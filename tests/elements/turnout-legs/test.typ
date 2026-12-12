@@ -1,4 +1,4 @@
-#import "/src/utils/turnouts.typ": could-still-match, short-gaps-for-legs, no-pattern-message
+#import "/src/utils/turnouts.typ": completions, could-still-match, short-gaps-for-legs, no-pattern-message
 
 // Which legs fit a turnout, and which can never fit. A turnout with strict: true
 // only raises an error for legs that can never fit, because a track that is drawn
@@ -130,3 +130,29 @@
 #check-missing-legs((15deg, 75deg, 135deg, 195deg, 255deg, 315deg), ..six)
 #assert(not could-still-match((0deg, 45deg), ..six))
 #assert(not could-still-match((0deg, 60deg, 120deg, 180deg, 240deg, 300deg, 0deg), ..six))
+
+// The turnouts that some legs can still become, each as all its legs from 0° up. A simple
+// turnout can still become a three-way turnout or a slip, a slip only itself.
+#let completions-of(legs, ..patterns) = completions(legs, ..patterns).map(all => all.sorted()).dedup().sorted()
+
+#assert.eq(completions-of((0deg, 45deg, 180deg)), ((0deg, 45deg, 180deg), (0deg, 45deg, 180deg, 225deg), (0deg, 45deg, 180deg, 315deg)))
+#assert.eq(completions-of((45deg, 180deg, 315deg)), ((0deg, 45deg, 180deg, 315deg), (45deg, 180deg, 315deg)))
+#assert.eq(completions-of((0deg, 45deg, 180deg, 225deg)), ((0deg, 45deg, 180deg, 225deg),))
+
+// Turned, mirrored and given in another order
+#assert.eq(completions-of((270deg, 90deg, 135deg)), ((45deg, 90deg, 135deg, 270deg), (90deg, 135deg, 270deg), (90deg, 135deg, 270deg, 315deg)))
+#assert.eq(completions-of((0deg, 180deg, 315deg)), ((0deg, 45deg, 180deg, 315deg), (0deg, 135deg, 180deg, 315deg), (0deg, 180deg, 315deg)))
+
+// No turnout has them
+#assert.eq(completions((0deg, 90deg, 180deg)), ())
+#assert.eq(completions((0deg, 0deg, 180deg)), ())
+
+// Every turnout that the legs of a turnout have some of, also two of its legs, can still
+// become it, and every turnout that they can become has all of them
+#for (legs, _) in turnouts {
+  for some in subsets(legs) {
+    let all = completions-of(some)
+    assert(legs in all, message: repr(some))
+    assert(all.all(turnout => some.all(leg => leg in turnout) and fits(turnout)), message: repr(some))
+  }
+}
