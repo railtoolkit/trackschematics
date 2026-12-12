@@ -59,17 +59,22 @@
           import cetz.draw: *
           import railtoolkit-trackschematics.draw: *
 
+          let legs = if order == "tracks reversed" { want.legs.rev() } else { want.legs }
+          let track-of(angle) = "tr-" + str(legs.position(leg => leg == angle))
+
           let type-def = (
             name: "turnout",
             default-styles: (fill: auto, stroke: none),
             draw: (turnout, ..styles) => {
-              let legs = legs-of(turnout).map(a => wrap(a.deg()))
+              let legs = legs-of(turnout).map(leg => (wrap(leg.angle.deg()), leg.track))
+              let angles = legs.map(leg => leg.first())
 
               if legs.len() == want.legs.len() {
-                assert.eq(legs, want.legs, message: context-message)
+                assert.eq(angles, want.legs, message: context-message)
+                assert.eq(legs.map(leg => leg.last()), want.legs.map(track-of), message: context-message)
                 assert.eq(
-                  pairs-of(turnout).map(pair => pair.map(a => wrap(a.deg()))),
-                  want.short-gaps,
+                  pairs-of(turnout).map(pair => pair.map(leg => (wrap(leg.angle.deg()), leg.track))),
+                  want.short-gaps.map(pair => pair.map(angle => (angle, track-of(angle)))),
                   message: context-message,
                 )
                 // One mark at the origin for every call with all legs, named by its number
@@ -79,19 +84,19 @@
                 })
               } else {
                 // Some of the legs, while tracks are missing
-                assert(legs == legs.sorted() and legs.all(a => a in want.legs), message: context-message)
+                assert(angles == angles.sorted() and angles.all(a => a in want.legs), message: context-message)
+                assert(legs.all(leg => leg.last() == track-of(leg.first())), message: context-message)
               }
             },
           )
 
-          let legs = if order == "tracks reversed" { want.legs.rev() } else { want.legs }
 
           if order != "turnout last" {
             turnout-type(type-def, center)
           }
 
           for (index, leg) in legs.enumerate() {
-            track(center, ((directions.at(str(int(leg)))): 2), name: "tr-" + str(index))
+            track(center, ((directions.at(str(int(leg)))): 2), name: track-of(leg))
           }
 
           if order == "turnout last" {

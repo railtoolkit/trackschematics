@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz, init, resolve-rounded, track-points-in-frame
-#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track
+#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id
 #import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts, track-legs
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
@@ -107,12 +107,12 @@
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     cetz.draw.set-ctx(ctx => {
-      // Add the legs of the track to the turnouts that were placed before it
-      ctx = link-track-to-turnouts(ctx, pts)
+      let id = track-id(name, ctx.trackschematics.tracks.len())
 
-      // All tracks are kept by id, with the frame they were drawn in. Unnamed tracks
-      // get an id with a dot, which CeTZ does not allow in a name.
-      let id = if name == none { "unnamed." + str(ctx.trackschematics.tracks.len()) } else { name }
+      // Add the legs of the track to the turnouts that were placed before it
+      ctx = link-track-to-turnouts(ctx, pts, id)
+
+      // All tracks are kept by id, with the frame they were drawn in
       ctx.trackschematics.tracks.insert(id, (transform: ctx.transform, pts: pts))
 
       ctx
@@ -162,8 +162,8 @@
     let legs = ()
 
     // Loop over all tracks to check if turnout is on existing track
-    for track in ctx.trackschematics.tracks.values() {
-      legs += track-legs(center, track-points-in-frame(track, ctx.transform))
+    for (id, track) in ctx.trackschematics.tracks {
+      legs += track-legs(center, track-points-in-frame(track, ctx.transform), id)
     }
 
     // Save turnout so that it can be drawn when its legs are known

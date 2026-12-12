@@ -342,8 +342,8 @@
     default-styles: (fill: auto, stroke: none),
     // A triangle in every short gap, from the center to a point on each of its two legs
     draw: (turnout, ..styles) => {
-      for (a1, a2) in turnout.short-gaps {
-        cetz.draw.line((0, 0), point-on-leg(a1, size), point-on-leg(a2, size), ..styles)
+      for (leg1, leg2) in turnout.short-gaps {
+        cetz.draw.line((0, 0), point-on-leg(leg1.angle, size), point-on-leg(leg2.angle, size), ..styles)
       }
     },
   )

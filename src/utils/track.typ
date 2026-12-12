@@ -37,6 +37,13 @@
 // along the path, in units of length and not in steps. Such an anchor is rejected.
 #let is-decimal-short-form(value) = type(value) == str and value.match(regex("^-?[0-9]*\.[0-9]+$")) != none
 
+// The id of a track is its name. A track without a name gets "unnamed." and a number,
+// which no name can look like: CeTZ does not allow a dot in a name.
+#let track-id(name, number) = if name == none { "unnamed." + str(number) } else { name }
+
+// The name of the track with the id `id`, none if the track has none
+#let track-name(id) = if id.starts-with("unnamed.") { none } else { id }
+
 /// Position `pos` on the track `name`, which is given by its points.
 /// Takes the points instead of the context, so the caller decides where they come from.
 #let pos-on-track(points, name, pos) = {
