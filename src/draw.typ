@@ -47,6 +47,7 @@
 // written with three slashes, so this header uses two to stay out of it.
 
 #import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
+#import "/src/utils/turnouts.typ": point-on-leg
 
 /// Draws a buffer stop
 ///
@@ -287,7 +288,9 @@
 /// A turnout with legs that match none of the patterns is an error, unless a track that is drawn later can still add the missing leg.
 /// With `strict: false` it is left out without a message.
 ///
-/// A turnout is drawn once, when its legs are known. Tracks that are drawn later lie on top of it.
+/// A turnout is drawn each time that its legs fit one of these patterns. One that is placed before its tracks
+/// is drawn with the legs it has so far, and again when a later track adds a leg, so a three-way turnout may
+/// first be drawn as a simple turnout. Tracks that are drawn later lie on top of it.
 ///
 /// A turnout knows the tracks of its group and the tracks that were drawn before the group, but not the tracks of other groups.
 /// A turnout outside of a group does not see the tracks in the group, so legs that come from them are missing.
@@ -337,9 +340,12 @@
   let type-def = (
     name: "turnout",
     default-styles: (fill: auto, stroke: none),
-    size: size,
-    // The triangle between the turnout and the two points where its sides end
-    draw: (p1, p2, ..styles) => cetz.draw.line((0, 0), p1, p2, ..styles),
+    // A triangle in every short gap, from the center to a point on each of its two legs
+    draw: (turnout, ..styles) => {
+      for (a1, a2) in turnout.short-gaps {
+        cetz.draw.line((0, 0), point-on-leg(a1, size), point-on-leg(a2, size), ..styles)
+      }
+    },
   )
 
   turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict)

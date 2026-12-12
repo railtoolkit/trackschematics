@@ -50,12 +50,11 @@
 
 #let loop-index(index, items) = calc.rem-euclid(index, items.len())
 
-// The length of the side of the triangle of a turnout that lies on a leg in the
-// direction of the angle `a`. `size` is that length on a leg along the grid. On a
-// diagonal the side is longer by sqrt(2), so that its end stays on the edge of the
-// square around the turnout. The result changes smoothly with the angle, so noise in
-// the angle needs no rounding.
-#let triangle-side-length(a, size) = size / calc.max(calc.abs(calc.cos(a)), calc.abs(calc.sin(a)))
+// The point on the edge of the square with the half-width `size` around the center,
+// in the direction of the angle `a`, as a polar coordinate (angle, length). On a
+// diagonal the length is `size` times sqrt(2). It changes smoothly with the angle, so
+// noise in the angle needs no rounding.
+#let point-on-leg(a, size) = (a, size / calc.max(calc.abs(calc.cos(a)), calc.abs(calc.sin(a))))
 
 // True if `gaps` and `pattern` are the same sequence around a circle: they may
 // start at another element and may run in the other direction.
@@ -206,15 +205,14 @@
       assert(false, message: element-to-string("turnout", t.center-raw, t.name) + no-pattern-message(t.legs))
     }
 
+    // What the draw function gets, with the center as the origin: the legs ordered by
+    // their angle, and every short gap as the pair of the legs on its two sides, the one
+    // that comes first counterclockwise first.
     if short-gaps != none {
-      for gap in short-gaps {
-        cetz.draw.scope({
-          cetz.draw.set-origin(t.center)
-          // The side of the triangle on each of the two legs of the short gap, given as
-          // (angle, length)
-          (t.draw)(..gap.map(a => (a, triangle-side-length(a, t.size))), ..t.styles)
-        })
-      }
+      cetz.draw.scope({
+        cetz.draw.set-origin(t.center)
+        (t.draw)((legs: t.legs.map(normalize-angle).sorted(), short-gaps: short-gaps), ..t.styles)
+      })
     }
 
     cetz.draw.set-ctx(ctx => {
