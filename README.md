@@ -24,6 +24,7 @@ Typst package for drawing track schematics based on [CeTZ](https://cetz-package.
   turnout(())
 
   track("tr-2.3", (east: 1), end: "]")
+  turnout("tr-2.3")
 })
 ```
 
