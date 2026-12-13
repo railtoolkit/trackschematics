@@ -1,7 +1,7 @@
 #import "@preview/tidy:0.4.3"
 #import "@preview/cetz:0.5.2"
 
-#import "/src/lib.typ" as railtoolkit-trackschematic
+#import "/src/lib.typ" as railtoolkit-trackschematics
 
 // What the manual and the implementation manual have in common
 
@@ -49,7 +49,7 @@
 }
 
 #let wrap-code(code) = {
-  let c = (">>> cetz.canvas({ import rts.draw: *; import cetz.draw: *\n", code, "\n>>> })")
+  let c = (">>> cetz.canvas({ import railtoolkit-trackschematics.draw: *; import cetz.draw: *\n", code, "\n>>> })")
   c.fold(raw(""), (acc, code) => if type(code) == str { raw(acc.text + code) } else { raw(acc.text + code.text) })
 }
 
@@ -58,7 +58,7 @@
   wrap-code(code),
   scope: (
     cetz: cetz,
-    rts: railtoolkit-trackschematic,
+    railtoolkit-trackschematics: railtoolkit-trackschematics,
   ),
   mode: "code",
   code-block: block.with(radius: 3pt, stroke: .5pt + luma(200)),

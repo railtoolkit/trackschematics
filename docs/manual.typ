@@ -1,7 +1,7 @@
 #import "@preview/tidy:0.4.3"
 #import "@preview/cetz:0.5.2"
 
-#import "/src/lib.typ" as railtoolkit-trackschematic
+#import "/src/lib.typ" as railtoolkit-trackschematics
 #import "common.typ": package, setup, example
 
 #show: setup.with(title: [RailToolKit track schematics])
@@ -12,7 +12,7 @@
   require-all-parameters: true,
   scope: (
     cetz: cetz,
-    rts: railtoolkit-trackschematic,
+    railtoolkit-trackschematics: railtoolkit-trackschematics,
   ),
 )
 
@@ -66,7 +66,7 @@ To simplify the process of drawing track infrastructure, several options for def
   [
     #cetz.canvas({
       import cetz.draw: *
-      import railtoolkit-trackschematic.draw: *
+      import railtoolkit-trackschematics.draw: *
 
       hide(track((0, 0), (1, 0)))
 

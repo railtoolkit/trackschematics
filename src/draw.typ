@@ -23,7 +23,7 @@
 //   ///
 //   /// ```examplec
 //   /// >>> cetz.canvas({
-//   /// >>> import rts.draw: *
+//   /// >>> import railtoolkit-trackschematics.draw: *
 //   /// track((), (east: 3), name: "tr-1")
 //   /// marker("tr-1.2")
 //   /// >>> })
@@ -56,7 +56,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 4), (north-east: 2), name: "tr-1")
 /// buffer-stop(())
 /// buffer-stop("tr-1.start")
@@ -66,7 +66,7 @@
 /// Buffer stops can also be added directly to a track with the start and end parameter.
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track(
 ///   (),  (east: 4), (north-east: 2),
 ///   start: buffer-stop,
@@ -110,7 +110,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 3), (north-east: 2), (east: 4))
 /// >>> })
 /// ```
@@ -123,14 +123,14 @@
   ///
   /// ```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track((), (east: 7))
   /// >>> })
   /// ```
   ///
   /// ```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track((), (east: 7), kind: "secondary")
   /// >>> })
   /// ```
@@ -145,7 +145,7 @@
   /// Element at start of track e.g. `buffer-stop`
   ///```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track(
   ///   (),  (east: 2),
   ///   start: buffer-stop,
@@ -158,7 +158,7 @@
   ///
   /// ```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track(
   ///   (),  (east: 2),
   ///   start: "]",
@@ -173,7 +173,7 @@
   /// Element at end of track e.g. `buffer-stop`
   ///```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track(
   ///   (),  (east: 2),
   ///   end: buffer-stop,
@@ -247,7 +247,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 3), name: "tr-1")
 /// turnout("tr-1.1")
 /// track((), (north-east: 1), (east: 1))
@@ -265,7 +265,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 4), name: "tr-1")
 /// turnout("tr-1.1", name: "to-1")
 /// track("to-1", (south-east: 1), (east: 2))
@@ -277,7 +277,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 8), name: "tr-1")
 /// track((0,-1), (east:1), (north-east: 2), (east: 5))
 /// turnout("tr-1.2")
