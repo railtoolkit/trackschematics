@@ -284,16 +284,12 @@
 /// >>> })
 /// ```
 ///
-/// A turnout with fewer than three legs is not drawn and nothing says so.
-/// A turnout with legs that match none of the patterns is an error, unless a track that is drawn later can still add the missing leg.
-/// With `strict: false` it is left out without a message.
-///
-/// A turnout is drawn each time that its legs fit one of these patterns. One that is placed before its tracks
-/// is drawn with the legs it has so far, and again when a later track adds a leg, so a three-way turnout may
-/// first be drawn as a simple turnout. Tracks that are drawn later lie on top of it.
-///
-/// A turnout knows the tracks of its group and the tracks that were drawn before the group, but not the tracks of other groups.
-/// A turnout outside of a group does not see the tracks in the group, so legs that come from them are missing.
+/// A turnout with fewer than three legs is not drawn, and no message is issued.
+/// A turnout whose legs match none of the supported patterns is an error, unless a track drawn later may still add a missing leg.
+/// With `strict: false`, the turnout is silently omitted.
+/// A turnout is drawn whenever its legs match one of the supported patterns. If placed before its tracks, it is drawn with the legs available at that point and drawn again whenever a later track adds a leg. Thus, a three-way turnout may initially be drawn as a simple turnout. Tracks drawn later are rendered on top of it.
+/// A turnout can detect the tracks in its own group and tracks drawn before that group, but not tracks in other groups.
+/// A turnout outside a group cannot detect tracks inside that group, so any legs contributed by those tracks are missing.
 ///
 #let turnout(
   /// Positional coordinate to draw the turnout.
@@ -307,20 +303,6 @@
   /// How to stroke the turnout. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for more details.
   /// -> auto | none | length | color | gradient | stroke | tiling | dictionary
   stroke: auto,
-
-  /// Size of the triangle that marks the turnout: the length of its side on a horizontal track, in grid units.
-  /// On a diagonal the side is longer by a factor of $sqrt(2)$, so that its end stays on the edge of a square around the turnout.
-  ///
-  /// ```examplec
-  /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
-  /// track((), (east: 3), name: "tr-1")
-  /// turnout("tr-1.1", size: 0.8)
-  /// track((), (north-east: 1), (east: 1))
-  /// >>> })
-  /// ```
-  /// -> int | float
-  size: 0.4,
 
   /// Anchor name.
   /// -> none | str
@@ -341,16 +323,12 @@
   /// -> auto | str | array
   preferred: auto,
 ) = {
-  assert(
-    type(size) in (int, float) and size > 0,
-    message: "The size of a turnout has to be a number greater than zero, got " + repr(size),
-  )
-
   let type-def = (
     name: "turnout",
     default-styles: (fill: auto, stroke: none),
     // A triangle in every short gap, from the center to a point on each of its two legs
     draw: (turnout, ..styles) => {
+      let size = 0.4
       for gap in turnout.short-gaps {
         let (leg1, leg2) = gap.legs
         cetz.draw.line((0, 0), point-on-leg(leg1.angle, size), point-on-leg(leg2.angle, size), ..styles)
@@ -360,6 +338,3 @@
 
   turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict, preferred: preferred)
 }
-
-
-
