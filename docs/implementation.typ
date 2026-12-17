@@ -133,7 +133,11 @@ The order of these rules is part of the specification and can be relied upon by 
 
 The figures illustrate the roles for all four turnout types, with two examples also showing the effect of `preferred`. Preferred legs are shown in blue, alternative legs in green, and legs without a role remain black. Dashed arcs indicate the short gaps.
 
-#block(sticky: true)[/ Simple turnout: Has one short gap. One of its legs is a through leg, so the diverging leg is the alternative leg.]
+// A term stays on the page of the figure that follows it
+#[
+#show terms.item: it => block(sticky: true, it)
+
+/ Simple turnout: Has one short gap. One of its legs is a through leg, so the diverging leg is the alternative leg.
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
@@ -155,7 +159,7 @@ turnout("tr-1.2")
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Symmetric turnout: Has one short gap. Both legs are diverging legs, so the leg belonging to the track drawn later is the alternative leg.]
+/ Symmetric turnout: Has one short gap. Both legs are diverging legs, so the leg belonging to the track drawn later is the alternative leg.
 
 #example(```typc
 track(
@@ -180,7 +184,7 @@ turnout("tr-1.2")
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Symmetric turnout with `preferred: "tr-2"`: By default, the leg belonging to the track drawn later (`tr-2`) is the alternative leg. The `preferred` parameter overrides this rule and makes the leg of `tr-2` the preferred leg.]
+/ Symmetric turnout with `preferred: "tr-2"`: By default, the leg belonging to the track drawn later (`tr-2`) is the alternative leg. The `preferred` parameter overrides this rule and makes the leg of `tr-2` the preferred leg.
 
 #example(```typc
 track(
@@ -205,7 +209,7 @@ turnout("tr-1.2", preferred: "tr-2")
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Three-way turnout: Has two short gaps that share one leg. This leg is a through leg, so it is the preferred leg of both short gaps.]
+/ Three-way turnout: Has two short gaps that share one leg. This leg is a through leg, so it is the preferred leg of both short gaps.
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
@@ -233,7 +237,7 @@ turnout("tr-1.2")
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Three-way turnout with `preferred: "tr-3"`: The leg of `tr-3` is the preferred leg of its short gap, so the through leg is the alternative leg there. In the other short gap, the through leg is still preferred over the diverging leg, but its role is alternative. The legs are thus ranked: the leg of `tr-3`, the through leg, the leg of `tr-2`.]
+/ Three-way turnout with `preferred: "tr-3"`: The leg of `tr-3` is the preferred leg of its short gap, so the through leg is the alternative leg there. In the other short gap, the through leg is still preferred over the diverging leg, but its role is alternative. The legs are thus ranked: the leg of `tr-3`, the through leg, the leg of `tr-2`.
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
@@ -261,7 +265,7 @@ turnout("tr-1.2", preferred: "tr-3")
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Slip: Has two short gaps, and every leg belongs to a track that runs straight through the center. In both gaps, the leg of the track drawn later (`tr-2`) is the alternative leg.]
+/ Slip: Has two short gaps, and every leg belongs to a track that runs straight through the center. In both gaps, the leg of the track drawn later (`tr-2`) is the alternative leg.
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
@@ -285,7 +289,7 @@ turnout("tr-1.2")
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-#block(sticky: true)[/ Slip with bending tracks: Both tracks bend at the center, so each leg has an opposite leg on the other track. All legs still count as through legs. Therefore, the leg belonging to the track drawn later (`tr-2`) is the alternative leg in each short gap.]
+/ Slip with bending tracks: Both tracks bend at the center, so each leg has an opposite leg on the other track. All legs still count as through legs. Therefore, the leg belonging to the track drawn later (`tr-2`) is the alternative leg in each short gap.
 
 #example(```typc
 track(
@@ -311,3 +315,4 @@ turnout("tr-1.2")
 >>>content((4, 0), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
+]
