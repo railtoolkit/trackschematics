@@ -31,15 +31,16 @@
 
   #v(1em)
 
+  #show grid.cell.where(x: 0): set text(fill: luma(100))
   #grid(
     columns: 2,
     column-gutter: 1em,
     row-gutter: 0.65em,
     align: (right, left),
-    text(fill: luma(100))[Version], package.version,
-    text(fill: luma(100))[Authors], package.authors.join(", "),
-    text(fill: luma(100))[License], package.license,
-    text(fill: luma(100))[Repository], link(package.repository),
+    [Version], package.version,
+    [Authors], package.authors.join(", "),
+    [License], package.license,
+    [Repository], link(package.repository),
   )
 ]
 
