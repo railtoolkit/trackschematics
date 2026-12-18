@@ -1,10 +1,39 @@
 #import "@preview/cetz:0.5.2"
-#import "/src/utils/track.typ": drawables-to-points, pos-on-track
 
-// https://github.com/typst/typst/issues/6599#issuecomment-3074406059
-#let is-floatable(x) = (
-  type(x) in (bool, decimal, float, int) or (type(x) == str and x.match(regex("\A-?(?:\d+|\d*\.\d*)\z")) != none)
-)
+// Points are rounded to this many digits after the decimal point, so that points that
+// are the same compare equal with ==: floating point arithmetic can leave a difference
+// in the last bits, for example after a point is turned from one frame into another.
+#let point-digits = 6
+
+#let round-point(point) = point.map(value => calc.round(value, digits: point-digits))
+
+/// Like `cetz.coordinate.resolve`, but the points are rounded to `point-digits`.
+#let resolve-rounded(ctx, ..coordinates) = {
+  let (ctx, ..points) = cetz.coordinate.resolve(ctx, ..coordinates)
+
+  (ctx, ..points.map(round-point))
+}
+
+// The points of a drawn element, in the frame that is active now. It takes the drawables
+// and the transform, not the context and not cetz: passing the module to a function
+// costs about 0.6 ms for every call.
+#let drawables-to-points(drawables, transform) = {
+  let points = drawables.fold((), (pts, d) => pts + cetz.path-util.bounds(d.segments))
+
+  cetz.util.revert-transform(transform, ..points)
+}
+
+// Tracks are stored with the transform that was active when they were drawn,
+// because translate, scale and rotate groups change the coordinate frame.
+// Returns the points of such a track in the frame that is active now, rounded to
+// `point-digits`.
+#let track-points-in-frame(track, transform) = {
+  if track.transform == transform {
+    return track.pts
+  }
+
+  cetz.util.revert-transform(transform, ..cetz.util.apply-transform(track.transform, ..track.pts)).map(round-point)
+}
 
 #let init() = {
   cetz.draw.get-ctx(ctx => {
@@ -16,34 +45,15 @@
     cetz.draw.set-ctx(ctx => {
       ctx.insert("trackschematics", (
         turnouts: (),
-        tracks: (),
+        tracks: (:),
       ))
 
       ctx
     })
 
+    // Positions on a track, like "track.2", are not resolved here but by the anchors of
+    // the track, see track-anchors
     cetz.draw.register-coordinate-resolver((ctx, c) => {
-      // Resolves coordinates referring to track
-      // element("track-1.1")
-      if type(c) == str and c.contains(".") {
-        let (name, ..anchor) = c.split(".")
-
-        anchor = anchor.fold("", (acc, s) => acc + s)
-
-        if name in ctx.trackschematics.tracks and is-floatable(anchor) {
-          c = pos-on-track(cetz, ctx, name, float(anchor))
-          let b = c
-        }
-      }
-
-      // Resolves coordinates referring to track
-      // element((name: "track-1", anchor: 1))
-      if type(c) == dictionary and "name" in c.keys() and "anchor" in c.keys() and is-floatable(c.anchor) {
-        if c.name in ctx.trackschematics.tracks and is-floatable(c.anchor) {
-          c = pos-on-track(cetz, ctx, c.name, float(c.anchor))
-        }
-      }
-
       // Shortcut for drawing in cardinal directions
       if (type(c) == dictionary and c.keys().len() == 1) {
         let key = c.keys().at(0)
@@ -74,7 +84,7 @@
             if key == "north-west" { (-1, 1) }
           }
 
-          let points = drawables-to-points(cetz, ctx, v)
+          let points = drawables-to-points(ctx.nodes.at(v).drawables, ctx.transform)
           let intersection-len = float.inf
           for index in range(0, points.len() - 1) {
             let point1 = points.at(index)
@@ -130,7 +140,7 @@
             }
           }
 
-          assert(resolved != none, message: "Could not find intersction with " + v + " in direction " + key)
+          assert(resolved != none, message: "Could not find intersection with " + v + " in direction " + key)
 
           c = resolved
         }

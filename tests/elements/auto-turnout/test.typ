@@ -4,6 +4,8 @@
 #set page(width: auto, height: auto)
 #set grid(align: center + horizon)
 
+// Every combination of legs is drawn, also those that fit no turnout. Those are left
+// out, so the turnouts are not strict.
 #let possible_points = ((1, 0), (-1, 0), (1, 1), (-1, -1), (-1, 1), (1, -1), (0, 1), (0, -1))
 
 // Keep this so its possible to overwrite it when testing specific cases
@@ -45,9 +47,9 @@
                 track(straight_start, (0, 0), straight_end, name: "T1")
 
                 if straight_start.at(0) == 0 {
-                  turnout("T1.1", name: "W1")
+                  turnout("T1.1", name: "W1", strict: false)
                 } else {
-                  turnout("T1.1", name: "W1")
+                  turnout("T1.1", name: "W1", strict: false)
                 }
 
                 track("W1", diverging_point, stroke: purple)
@@ -82,7 +84,7 @@
                 rect((-1, -1), (1, 1), stroke: none)
 
                 track(straight_start, (0, 0))
-                turnout((), name: "W1")
+                turnout((), name: "W1", strict: false)
                 track((), straight_end)
 
                 track("W1", diverging_point, stroke: purple)
@@ -120,9 +122,9 @@
                   track(straight_start, (0, 0), straight_end, name: "T1")
 
                   if straight_start.at(0) == 0 {
-                    turnout("T1.1", name: "W1")
+                    turnout("T1.1", name: "W1", strict: false)
                   } else {
-                    turnout("T1.1", name: "W1")
+                    turnout("T1.1", name: "W1", strict: false)
                   }
 
                   track((0, 0), diverging_start, stroke: purple)

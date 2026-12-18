@@ -1,6 +1,6 @@
-#import "/src/utils/init.typ": cetz, init
-#import "/src/utils/track.typ": drawables-to-points, point-is-on-line
-#import "/src/utils/turnouts.typ": draw-finished-turnouts, link-track-to-turnouts
+#import "/src/utils/init.typ": cetz, init, resolve-rounded, track-points-in-frame
+#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id
+#import "/src/utils/turnouts.typ": draw-finished-turnouts, is-preferred-tracks, link-track-to-turnouts, track-legs
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
 // Important so user can change default styles
@@ -20,17 +20,12 @@
 
   let (default-styles, name) = type-def
 
-  // Add default styles for type if not added yet
+  // Add the default styles of the type, keeping the styles that the user has set before
   cetz.draw.set-ctx(ctx => {
-    if name not in ctx.style {
-      let style = default-styles
+    let user-style = ctx.style.at(name, default: (:))
+    let style = cetz.styles.resolve(default-styles, merge: user-style)
 
-      // Respect previously set styles by the user
-      if name in ctx.style {
-        style = cetz.styles.resolve(style, merge: ctx.style.at(name))
-      }
-
-      // Add styles to ctx
+    if style != user-style {
       ctx.style = cetz.styles.merge(ctx.style, ((name): style))
     }
 
@@ -52,27 +47,73 @@
   styles
 }
 
+// Positions on a track are anchors of the track, like the anchors of every CeTZ
+// element, so they work for tracks in groups too: "track.2" and "group.track.2".
+// In the short form a position is a whole number of steps of the grid along the
+// track, also on diagonals. A dot separates the parts of a name, so a position with
+// decimals needs the long form with a number: (name: "track", anchor: 1.5). Every
+// other anchor is left to CeTZ.
+//
+// Every element can be placed on a position of a track this way, a signal for example.
+#let track-anchors(original, name, pts, transform) = anchor => {
+  // "track.2" gives the part after the name as an array of the parts between the
+  // dots, so "track.1.5" is ("1", "5"). The long form gives the anchor as it is.
+  let value = if type(anchor) != array or anchor.len() == 0 {
+    anchor
+  } else if anchor.len() == 1 {
+    anchor.first()
+  } else if anchor.all(part => type(part) == str) {
+    anchor.join(".")
+  } else {
+    anchor
+  }
+
+  if is-decimal-short-form(value) {
+    assert(
+      false,
+      message: "\"" + value + "\" is not a position on track \"" + name + "\". "
+        + "In the short form a position is a whole number, because a dot separates the parts of a name. "
+        + "For a position with decimals use the long form with a number: (name: \"" + name + "\", anchor: " + value
+        + "), or (name: \"<group>\", anchor: (\"" + name + "\", " + value + ")) for a track in a group.",
+    )
+  }
+
+  let position = if type(value) in (int, float, decimal) {
+    value
+  } else if is-whole-position(value) {
+    float(value)
+  } else {
+    none
+  }
+
+  if position == none {
+    return original(anchor)
+  }
+
+  // pts are in the frame of the track, an anchor is a point of the canvas
+  cetz.util.apply-transform(transform, pos-on-track(pts, name, float(position)))
+}
+
 #let track-type(type-def, points, name: none, ..args) = {
   base-type(type-def)
 
   assert("name" in type-def.keys())
   assert("draw" in type-def.keys())
 
-  assert(points.len() > 1, message: "track expects at least two points, got" + str(points.len()))
+  assert(points.len() > 1, message: "track expects at least two points, got " + str(points.len()))
 
   cetz.draw.get-ctx(ctx => {
-    let (ctx, ..pts) = cetz.coordinate.resolve(ctx, ..points)
+    let (ctx, ..pts) = resolve-rounded(ctx, ..points)
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     cetz.draw.set-ctx(ctx => {
-      // If coordinate is an anchor referencencing a turnout add the track to the ports of the turnout
-      ctx = link-track-to-turnouts(ctx, pts)
+      let id = track-id(name, ctx.trackschematics.tracks.len())
 
-      if name == none {
-        ctx.trackschematics.tracks.push(pts)
-      } else {
-        ctx.trackschematics.tracks.push(name)
-      }
+      // Add the legs of the track to the turnouts that were placed before it
+      ctx = link-track-to-turnouts(ctx, pts, id)
+
+      // All tracks are kept by id, with the frame they were drawn in
+      ctx.trackschematics.tracks.insert(id, (transform: ctx.transform, pts: pts))
 
       ctx
     })
@@ -80,23 +121,37 @@
     cetz.draw.get-ctx(ctx => draw-finished-turnouts(ctx))
 
     (type-def.draw)(pts, ..styles)
+
+    // Positions on the track are anchors of the track
+    if name != none {
+      cetz.draw.set-ctx(ctx => {
+        ctx.nodes.at(name).anchors = track-anchors(ctx.nodes.at(name).anchors, name, pts, ctx.transform)
+        ctx
+      })
+    }
   })
 }
 
-#let turnout-type(type-def, point, name: none, ..args) = {
+#let turnout-type(type-def, point, name: none, strict: true, preferred: auto, ..args) = {
   base-type(type-def)
 
   assert("draw" in type-def.keys())
+  assert(
+    is-preferred-tracks(preferred),
+    message: element-to-string("turnout", point, name)
+      + "The parameter preferred has to be auto, the name of a track or a list of names, got "
+      + repr(preferred),
+  )
 
   cetz.draw.get-ctx(ctx => {
     let center-raw = point
-    let (ctx, center) = cetz.coordinate.resolve(ctx, center-raw)
+    let (ctx, center) = resolve-rounded(ctx, center-raw)
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     assert(
       ctx.trackschematics.turnouts.find(t => t.center == center) == none,
       message: element-to-string("turnout", center-raw, name)
-        + "A tournout was already placed at this position. Only one turnout per position is allowed.",
+        + "A turnout was already placed at this position. Only one turnout per position is allowed.",
     )
 
     // Add anchor for turnout center
@@ -110,37 +165,28 @@
       })
     }
 
-    let ports = ()
+    let legs = ()
 
     // Loop over all tracks to check if turnout is on existing track
-    for track in ctx.trackschematics.tracks {
-      let points = track
-
-      if type(track) == str {
-        points = drawables-to-points(cetz, ctx, track)
-      }
-
-      for index in range(0, points.len() - 1) {
-        if point-is-on-line(center, points.at(index), points.at(index + 1)) {
-          if center != points.at(index) {
-            ports.push(cetz.vector.angle2(center, points.at(index)))
-          }
-
-          if center != points.at(index + 1) {
-            ports.push(cetz.vector.angle2(center, points.at(index + 1)))
-          }
-        }
-      }
+    for (id, track) in ctx.trackschematics.tracks {
+      legs += track-legs(center, track-points-in-frame(track, ctx.transform), id)
     }
 
-    // Save turnout so that it can be drawn when ports are filled
+    // Save turnout so that it can be drawn when its legs are known
     cetz.draw.set-ctx(ctx => {
       ctx.trackschematics.turnouts.push(
         (
           center: center,
           styles: styles,
-          ports: ports,
+          legs: legs,
+          legs-checked: 0,
+          strict: strict,
+          center-raw: center-raw,
+          name: name,
           draw: type-def.draw,
+          // Only a turnout that has preferred tracks keeps them: a field in every turnout
+          // makes a plan with many turnouts compile slower
+          ..if preferred != auto { (preferred: if type(preferred) == str { (preferred,) } else { preferred }) },
         ),
       )
 
@@ -156,22 +202,20 @@
   assert("draw" in type-def.keys())
 
   cetz.draw.get-ctx(ctx => {
-    let (ctx, point) = cetz.coordinate.resolve(ctx, point)
+    let (ctx, point) = resolve-rounded(ctx, point)
     let styles = resolve-styles(ctx, args.named(), type-def.name)
 
     let dir
-    for track in ctx.trackschematics.tracks {
-      if type(track) == str {
-        track = drawables-to-points(cetz, ctx, track)
-      }
+    for track in ctx.trackschematics.tracks.values() {
+      let pts = track-points-in-frame(track, ctx.transform)
 
-      if track.at(0) == point {
-        dir = cetz.vector.angle2(track.at(1), point)
+      if pts.at(0) == point {
+        dir = cetz.vector.angle2(pts.at(1), point)
         break
       }
 
-      if track.at(-1) == point {
-        dir = cetz.vector.angle2(track.at(-2), point)
+      if pts.at(-1) == point {
+        dir = cetz.vector.angle2(pts.at(-2), point)
         break
       }
     }

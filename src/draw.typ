@@ -1,4 +1,53 @@
+// What this file is for
+//
+// draw.typ holds the elements that the user draws, with their documentation, their
+// parameters and their symbols. It is the place to add further symbols and aliases that
+// refer to them.
+//
+// The draw function of an element only draws what it is given, together with the styles
+// for it. The type in types.typ places and turns it. Finding out what to draw, matching
+// and rounding angles, keeping track of the elements and other calculations are done in
+// types.typ and utils/, not here. What stays here is how a symbol looks: its shape and
+// its size.
+//
+// Documenting an element
+//
+// An element is a function with documentation for tidy in front of it and in front of
+// each of its parameters: a one-line summary, a few sentences, an example and, for every
+// parameter, a description and a type after the arrow. Lines that start with >>> are run
+// in the example, but not shown. For a marker on a track:
+//
+//   /// Draws a marker on a track.
+//   ///
+//   /// The marker is a small circle at the given position.
+//   ///
+//   /// ```examplec
+//   /// >>> cetz.canvas({
+//   /// >>> import railtoolkit-trackschematics.draw: *
+//   /// track((), (east: 3), name: "tr-1")
+//   /// marker("tr-1.2")
+//   /// >>> })
+//   /// ```
+//   #let marker(
+//     /// Position on the track.
+//     /// -> coordinate
+//     point,
+//
+//     /// How to stroke the marker.
+//     /// -> auto | stroke
+//     stroke: auto,
+//   ) = {
+//     ...
+//   }
+//
+// The manual builds without a description or a type, so look at the entry in the manual.
+// Doc comments are Typst markup: text in angle brackets is a label and does not show.
+//
+// The manual is built from the documentation in this file with tidy. Documentation is
+// written with three slashes, so this header uses two to stay out of it.
+
 #import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
+#import "/src/utils/turnouts.typ": point-on-leg
 
 /// Draws a buffer stop
 ///
@@ -7,7 +56,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 4), (north-east: 2), name: "tr-1")
 /// buffer-stop(())
 /// buffer-stop("tr-1.start")
@@ -17,7 +66,7 @@
 /// Buffer stops can also be added directly to a track with the start and end parameter.
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track(
 ///   (),  (east: 4), (north-east: 2),
 ///   start: buffer-stop,
@@ -61,7 +110,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 3), (north-east: 2), (east: 4))
 /// >>> })
 /// ```
@@ -74,14 +123,14 @@
   ///
   /// ```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track((), (east: 7))
   /// >>> })
   /// ```
   ///
   /// ```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track((), (east: 7), kind: "secondary")
   /// >>> })
   /// ```
@@ -96,7 +145,7 @@
   /// Element at start of track e.g. `buffer-stop`
   ///```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track(
   ///   (),  (east: 2),
   ///   start: buffer-stop,
@@ -109,7 +158,7 @@
   ///
   /// ```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track(
   ///   (),  (east: 2),
   ///   start: "]",
@@ -124,7 +173,7 @@
   /// Element at end of track e.g. `buffer-stop`
   ///```examplec
   /// >>> cetz.canvas({
-  /// >>> import rts.draw: *
+  /// >>> import railtoolkit-trackschematics.draw: *
   /// track(
   ///   (),  (east: 2),
   ///   end: buffer-stop,
@@ -183,16 +232,22 @@
 /// Draws a turnout.
 ///
 /// Connecting tracks are automatically detected and a turnout is drawn as soon as the turnout is connected on all three sides.
-/// The Symbol is automatically placed in the correct orientation.
+/// The tracks at the turnout give its legs. A leg is the part of a track that leads away from the turnout:
+/// a track that ends or starts at the turnout gives one leg, a track that runs through or bends at it gives two.
+/// The tracks can be drawn before or after the turnout, in any order.
+/// Two tracks on top of each other count twice.
+/// The symbol is automatically placed in the correct orientation.
 ///
-/// Turnouts are only drawn if the match the angle pattern of the two types:
+/// Turnouts are only drawn if the legs match one of these angle patterns:
 ///
-/// - straight + 45° diverging branch
-/// - two 45° diverging branches
+/// - simple turnout: straight + 45° diverging branch
+/// - symmetric turnout: two 45° diverging branches
+/// - three-way turnout: straight + a 45° diverging branch on each side
+/// - slip: two straight tracks crossing at 45°
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 3), name: "tr-1")
 /// turnout("tr-1.1")
 /// track((), (north-east: 1), (east: 1))
@@ -206,11 +261,11 @@
 /// >>> })
 /// ```
 ///
-/// Three way switches are supported
+/// #block(sticky: true)[Three way switches are supported]
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 4), name: "tr-1")
 /// turnout("tr-1.1", name: "to-1")
 /// track("to-1", (south-east: 1), (east: 2))
@@ -218,16 +273,23 @@
 /// >>> })
 /// ```
 ///
-/// With four connections the switch converts to a slip switch
+/// #block(sticky: true)[With four connections the switch converts to a slip switch]
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import rts.draw: *
+/// >>> import railtoolkit-trackschematics.draw: *
 /// track((), (east: 8), name: "tr-1")
 /// track((0,-1), (east:1), (north-east: 2), (east: 5))
 /// turnout("tr-1.2")
 /// >>> })
 /// ```
+///
+/// A turnout with fewer than three legs is not drawn, and no message is issued.
+/// A turnout whose legs match none of the supported patterns is an error, unless a track drawn later may still add a missing leg.
+/// With `strict: false`, the turnout is silently omitted.
+/// A turnout is drawn whenever its legs match one of the supported patterns. If placed before its tracks, it is drawn with the legs available at that point and drawn again whenever a later track adds a leg. Thus, a three-way turnout may initially be drawn as a simple turnout. Tracks drawn later are rendered on top of it.
+/// A turnout can detect the tracks in its own group and tracks drawn before that group, but not tracks in other groups.
+/// A turnout outside a group cannot detect tracks inside that group, so any legs contributed by those tracks are missing.
 ///
 #let turnout(
   /// Positional coordinate to draw the turnout.
@@ -245,19 +307,34 @@
   /// Anchor name.
   /// -> none | str
   name: none,
+
+  /// Raise an error if the legs of the turnout fit no turnout that can be drawn.
+  /// A turnout is only reported when no track that is drawn later can still add a
+  /// missing leg. With `false` such a turnout is left out without a message.
+  /// -> bool
+  strict: true,
+
+  /// The track or tracks whose legs are preferred, specified by name.
+  /// Each pair of legs bounding a short gap has one preferred leg and one alternative leg. Symbols can use these roles to distinguish between the two legs.
+  /// If exactly one leg belongs to a track named in `preferred`, that leg is preferred.
+  /// Otherwise, the leg that continues straight through the turnout is preferred. If both or neither do, the leg belonging to the track drawn first is preferred.
+  /// If `preferred` is omitted, these rules determine the preferred leg of each pair.
+  /// See "Turnout symbol" in the implementation manual for the terminology.
+  /// -> auto | str | array
+  preferred: auto,
 ) = {
   let type-def = (
     name: "turnout",
     default-styles: (fill: auto, stroke: none),
-    draw: (ang1, ang2, ..styles) => {
-      let r = a => if calc.rem(a.deg(), 90) == 0 { 0.4 } else { calc.sqrt(2) * 0.4 }
-
-      cetz.draw.line((0, 0), (ang1, r(ang1)), (ang2, r(ang2)), ..styles)
+    // A triangle in every short gap, from the center to a point on each of its two legs
+    draw: (turnout, ..styles) => {
+      let size = 0.4
+      for gap in turnout.short-gaps {
+        let (leg1, leg2) = gap.legs
+        cetz.draw.line((0, 0), point-on-leg(leg1.angle, size), point-on-leg(leg2.angle, size), ..styles)
+      }
     },
   )
 
-  turnout-type(type-def, point, fill: fill, stroke: stroke, name: name)
+  turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict, preferred: preferred)
 }
-
-
-
