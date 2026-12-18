@@ -28,8 +28,10 @@
     }
   })
 
-  // Chapters and sections are numbered, deeper headings such as the parameters of an element are not
-  set heading(numbering: (..numbers) => if numbers.pos().len() <= 2 { numbering("1.1", ..numbers) })
+  // Chapters and sections are numbered. Deeper headings, such as the parameters of an element,
+  // and headings left out of the table of contents, such as its title, are not.
+  show heading.where(level: 1, outlined: true): set heading(numbering: "1.1")
+  show heading.where(level: 2, outlined: true): set heading(numbering: "1.1")
 
   // Every chapter starts on a new page. The title of the table of contents is not a chapter.
   show heading.where(level: 1, outlined: true): it => {
