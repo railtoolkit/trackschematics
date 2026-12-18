@@ -68,9 +68,10 @@ track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
 / Track: A track that ends at, starts at, or runs through the center.
 
 / Leg: A part of a track extending away from the center in one direction.
-- A track that starts or ends at the center contributes one leg.
-- A track that runs through or bends at the center contributes two legs.
-- Two overlapping tracks contribute two legs.
+  - A track that starts or ends at the center contributes one leg.
+  - A track that runs through or bends at the center contributes two legs.
+  - Two overlapping tracks contribute two legs.
+
 The direction of a leg is defined by the direction of its first segment at the center. It is expressed as an absolute angle measured counterclockwise from east, in the range [0°, 360°). For example, south-east is 315°, not −45°.
 
 Leg directions are absolute: they do not depend on the other legs or on how the turnout is used.
@@ -135,7 +136,7 @@ The figures illustrate the roles for all four turnout types, with two examples a
 
 // A term stays on the page of the figure that follows it
 #[
-#show terms.item: it => block(sticky: true, it)
+#show terms: set block(sticky: true)
 
 / Simple turnout: Has one short gap. One of its legs is a through leg, so the diverging leg is the alternative leg.
 

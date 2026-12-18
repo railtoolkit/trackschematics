@@ -37,13 +37,16 @@
     it
   }
 
-  // Terms of definition lists get a light box like the types of the elements. They are not
-  // bold, so they do not look like the headings.
-  set terms(spacing: 0.75em)
-  show terms.item: it => par(hanging-indent: 1.2em)[
-    #box(fill: luma(235), inset: (x: 3pt), outset: (y: 3pt), radius: 2pt, it.term)
-    #it.description
-  ]
+  // In a definition list, the description follows its term after a space, and its further
+  // lines are indented
+  set terms(separator: [ ], hanging-indent: 1.2em)
+
+  // Typst sets the term of a definition list as strong. Here it gets a light box like the
+  // types of the elements instead, so that it does not look like a heading.
+  show terms: it => {
+    show strong: term => box(fill: luma(235), inset: (x: 3pt), outset: (y: 3pt), radius: 2pt, term.body)
+    it
+  }
 
   body
 }
